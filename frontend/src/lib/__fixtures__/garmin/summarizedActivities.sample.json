@@ -1,0 +1,5 @@
+[{"summarizedActivitiesExport": [
+  {"activityId": 1000000001, "name": "Running", "activityType": "running", "startTimeLocal": 1793120400000, "distance": 1000000, "duration": 1800000.0, "elapsedDuration": 1830000.0},
+  {"activityId": 1000000002, "name": "Pool Swim", "activityType": "lap_swimming", "startTimeLocal": 1793300000000, "distance": 42500, "duration": 980000.0, "elapsedDuration": 993000.0},
+  {"activityId": 1000000003, "name": "Strength", "activityType": "strength_training", "startTimeLocal": 1793400000000, "distance": 0, "duration": 3600000.0, "elapsedDuration": 3600000.0}
+]}]

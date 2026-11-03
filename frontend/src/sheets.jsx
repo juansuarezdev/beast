@@ -26,7 +26,9 @@ import BodyMap from './components/BodyMap.jsx'
 import MuscleExplorer from './components/MuscleExplorer.jsx'
 import { exerciseMuscleSnapshot, loadOfWorkouts, MUSCLES, MUSCLE_NAME, normalizeMuscleGroups, hasExplicitMuscleMetadata, inMuscleOrder } from './lib/muscles.js'
 import { parseImport, mergeImport } from './lib/import-csv.js'
-import { importHevyData, HevyApiError, HEVY_DEV_SETTINGS, mergeHevyRoutines } from './lib/import-hevy.js'
+import { api } from './lib/api.js'
+import { parseGarmin,mergeGarmin, garminDupes } from './lib/import-garmin.js'
+import { importHevyData,HevyApiError, HEVY_DEV_SETTINGS, mergeHevyRoutines } from './lib/import-hevy.js'
 import { buildPlanBundle, parsePlan, mergePlan, printPlan, planPrintHTML } from './lib/plan-share.js'
 import { estimate1RM, best1RM, is1RMRecord, REP_CAP } from './lib/onerm.js'
 import { exerciseHistory } from './lib/exercise-history.js'
@@ -354,12 +356,16 @@ function ImportSummary({ parsed, close }) {
   const isBW = parsed.kind === 'bodyweight'
   const have = isBW
     ? parsed.bodyweight.filter(b => st.bodyweight.some(x => x.d === b.d)).length
+    : parsed.garmin ? garminDupes(st, parsed)
     : parsed.workouts.filter(w => st.workouts.some(x => x.d === w.d)).length
   const fresh = (isBW ? parsed.bodyweight.length : parsed.workouts.length) - have
 
   const doImport = () => {
     let res
-    update(s => { res = mergeImport(s, parsed) })
+    update(s => { res = (parsed.garmin ? mergeGarmin : mergeImport)(s, parsed) })
+    // Raw figures go to the server-side Garmin store; the cardio is already in the state, so a
+    // failure here (offline, older server) is not worth bothering anyone about.
+    if (parsed.garmin) api('/api/garmin/activities', { method: 'POST', body: JSON.stringify({ rows: parsed.rows }) }).catch(() => {})
     close()
     toast(isBW
       ? t('{0} weigh-ins imported', res.added)
@@ -389,11 +395,15 @@ function ImportSummary({ parsed, close }) {
     </div> : parsed.converted ? <div className="small" style={{ color: 'var(--yellow)', marginBottom: 10 }}>
       {t('The file is in {0} and your profile is in {1} — weights will be converted.', parsed.fileUnit, st.unit)}
     </div> : null}
-    {!isBW && !parsed.fileUnit && !parsed.mixedUnits && <div className="small dim" style={{ marginBottom: 10 }}>
+    {parsed.garmin && Object.keys(parsed.ignoredTypes).length > 0 && <div className="small dim" style={{ marginBottom: 10 }}>
+      {t('Not imported (not cardio Beast tracks): {0}', Object.entries(parsed.ignoredTypes).map(([k, n]) => `${k} ×${n}`).join(', '))}
+    </div>}
+    {!isBW && !parsed.garmin && !parsed.fileUnit && !parsed.mixedUnits && <div className="small dim" style={{ marginBottom: 10 }}>
       {t('The file does not say which unit it uses — numbers are imported as they are.')}
     </div>}
     {have > 0 && <div className="small dim" style={{ marginBottom: 10 }}>
-      {t('{0} days already have data here and will be left alone.', have)}
+      {parsed.garmin ? t('{0} activities are already here and will be skipped.', have)
+        : t('{0} days already have data here and will be left alone.', have)}
     </div>}
     {/* The file rated its sets. Say so: the column is off by default, so the ratings would
         otherwise arrive invisibly and look like they had been dropped. */}
@@ -417,6 +427,22 @@ function ImportSummary({ parsed, close }) {
     <div style={{ height: 8 }} />
     <Button variant="ghost" className="dim" onClick={close}>{t('Cancel')}</Button>
   </>
+}
+
+/** Garmin Connect export (Activities.csv or summarizedActivities.json), through the same sheet. */
+export function importFromGarmin(file) {
+  const rd = new FileReader()
+  rd.onload = () => {
+    let parsed
+    try { parsed = parseGarmin(String(rd.result)) }
+    catch (e) { toast(t('Could not read that file')); return }
+    if (parsed.error === 'empty') { toast(t('That file is empty')); return }
+    if (parsed.error) { toast(t("That file's columns aren't recognised — see the docs for supported apps.")); return }
+    if (!parsed.workouts.length) { toast(t('Nothing to import from that file')); return }
+    ui().openSheet(close => <ImportSummary parsed={parsed} close={close} />)
+  }
+  rd.onerror = () => toast(t('Could not read that file'))
+  rd.readAsText(file)
 }
 
 /** Read a CSV/XML export, then show what it would do. */

@@ -636,6 +636,10 @@ export default {
   'Nothing to import from that file': 'Nada para importar desse ficheiro',
   // --- import from Hevy API ---
   'Import from Hevy': 'Importar do Hevy',
+  'Import from Garmin': 'Importar do Garmin',
+  'Activities.csv or summarizedActivities.json from Garmin Connect': 'Activities.csv ou summarizedActivities.json do Garmin Connect',
+  '{0} activities are already here and will be skipped.': '{0} atividades já estão aqui e serão ignoradas.',
+  'Not imported (not cardio Beast tracks): {0}': 'Não importado (cardio que o Beast não regista): {0}',
   'Pull your history with a Hevy Pro API key': 'Traz o historial com uma chave API Hevy Pro',
   'Pull your history with a Hevy Pro API key. The key is only used for this import and is not saved.': 'Traz o historial com uma chave API Hevy Pro. A chave só é usada neste import e não é guardada.',
   'Hevy API key': 'Chave API Hevy',

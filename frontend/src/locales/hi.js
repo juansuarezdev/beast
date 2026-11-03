@@ -636,6 +636,10 @@ export default {
   'Nothing to import from that file': 'उस फ़ाइल से आयात करने को कुछ नहीं',
   // --- import from Hevy API ---
   'Import from Hevy': 'Hevy से आयात करें',
+  'Import from Garmin': 'Import from Garmin',
+  'Activities.csv or summarizedActivities.json from Garmin Connect': 'Activities.csv or summarizedActivities.json from Garmin Connect',
+  '{0} activities are already here and will be skipped.': '{0} activities are already here and will be skipped.',
+  'Not imported (not cardio Beast tracks): {0}': 'Not imported (not cardio Beast tracks): {0}',
   'Pull your history with a Hevy Pro API key': 'Hevy Pro API कुंजी से अपना इतिहास लाएँ',
   'Pull your history with a Hevy Pro API key. The key is only used for this import and is not saved.': 'Hevy Pro API कुंजी से अपना इतिहास लाएँ। कुंजी केवल इस आयात के लिए उपयोग होती है और सहेजी नहीं जाती।',
   'Hevy API key': 'Hevy API कुंजी',

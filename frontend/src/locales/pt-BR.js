@@ -172,6 +172,10 @@ export const PT_BR_OVERRIDES = {
   'Nothing to import from that file': 'Não há nada para importar desse arquivo',
   // --- import from Hevy API ---
   'Import from Hevy': 'Importar do Hevy',
+  'Import from Garmin': 'Importar do Garmin',
+  'Activities.csv or summarizedActivities.json from Garmin Connect': 'Activities.csv ou summarizedActivities.json do Garmin Connect',
+  '{0} activities are already here and will be skipped.': '{0} atividades já estão aqui e serão ignoradas.',
+  'Not imported (not cardio Beast tracks): {0}': 'Não importado (cardio que o Beast não registra): {0}',
   'Pull your history with a Hevy Pro API key': 'Traga seu histórico com uma chave de API do Hevy Pro',
   'Pull your history with a Hevy Pro API key. The key is only used for this import and is not saved.': 'Traga seu histórico com uma chave de API do Hevy Pro. A chave só é usada nesta importação e não é salva.',
   'Hevy API key': 'Chave de API do Hevy',
