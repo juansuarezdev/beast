@@ -920,6 +920,8 @@ export default {
   'Back': 'กลับ',
   'Reps up to': 'ครั้งสูงสุด',
   'The next regular target continues from the last included workout.': 'เป้าหมายปกติครั้งถัดไปจะต่อจากการฝึกล่าสุดที่นับรวม',
+  'Morning routine': 'รูทีนตอนเช้า',
+  'On a day with another routine it is a separate workout, done first.': 'ในวันที่มีรูทีนอื่น จะเป็นการออกกำลังกายแยกต่างหากที่ทำก่อน',
   'Deload routine': 'รูทีนดีโหลด',
   'Its workouts do not count toward progression. They still show in history and statistics.': 'การฝึกของรูทีนนี้ไม่นับรวมในการเพิ่มระดับ แต่ยังแสดงในประวัติและสถิติ',
   'A deload routine opens at the numbers set here, so the progression above does not apply to it.': 'รูทีนดีโหลดเริ่มจากค่าที่ตั้งไว้ที่นี่ การเพิ่มระดับด้านบนจึงไม่มีผลกับรูทีนนี้',

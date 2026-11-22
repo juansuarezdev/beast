@@ -912,6 +912,8 @@ export default {
   'Back': 'Vissza',
   'Reps up to': 'Ism. legfeljebb',
   'The next regular target continues from the last included workout.': 'A következő normál cél az utolsó beszámított edzéstől folytatódik.',
+  'Morning routine': 'Reggeli rutin',
+  'On a day with another routine it is a separate workout, done first.': 'Ha aznap másik rutin is van, külön edzés, és az jön először.',
   'Deload routine': 'Deload rutin',
   'Its workouts do not count toward progression. They still show in history and statistics.': 'Az edzései nem számítanak bele a progresszióba. Az előzményekben és a statisztikában továbbra is megjelennek.',
   'A deload routine opens at the numbers set here, so the progression above does not apply to it.': 'A deload rutin az itt beállított értékekkel indul, így a fenti progresszió nem vonatkozik rá.',

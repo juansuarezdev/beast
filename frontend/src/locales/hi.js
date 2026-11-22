@@ -740,6 +740,8 @@ export default {
   'Reps up to': 'रेप्स तक',
   'No automatic progression': 'कोई स्वचालित प्रोग्रेशन नहीं',
   'The next regular target continues from the last included workout.': 'अगला सामान्य लक्ष्य अंतिम शामिल वर्कआउट से जारी रहता है।',
+  'Morning routine': 'सुबह की रूटीन',
+  'On a day with another routine it is a separate workout, done first.': 'किसी और रूटीन वाले दिन यह अलग वर्कआउट है, जो पहले होता है।',
   'Deload routine': 'डीलोड रूटीन',
   'Its workouts do not count toward progression. They still show in history and statistics.': 'इसके वर्कआउट प्रोग्रेशन में नहीं गिने जाते। वे इतिहास और आँकड़ों में दिखते रहते हैं।',
   'A deload routine opens at the numbers set here, so the progression above does not apply to it.': 'डीलोड रूटीन यहाँ तय किए गए आँकड़ों से शुरू होता है, इसलिए ऊपर वाला प्रोग्रेशन उस पर लागू नहीं होता।',

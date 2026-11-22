@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
+import { effectiveRoutineIds, daySessions, nextSessionIds, nextTrainingDay, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
 import { clockOfMinutes, goalsProgress } from '../lib/goals.js'
 import { EXIDX } from '../lib/exercises.js'
 import { fmtNum, fmtDate, todayISO, isoOf, weekKey, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.js'
@@ -22,8 +22,10 @@ export default function Home() {
 
   const today = new Date()
   // A weekday can hold several routines. `todayRoutines` is the whole day; `routine` is the
-  // first, kept for the one-routine glyph. The derived session name joins them (§9).
-  const todayRoutines = effectiveRoutines(S, todayISO())
+  // first, kept for the one-routine glyph. The derived session name joins them (§9). A morning
+  // routine is a session of its own: the row shows whichever of today's sessions is next.
+  const todayIds = nextSessionIds(S, todayISO())
+  const todayRoutines = todayIds.map(id => S.routines.find(r => r.id === id)).filter(Boolean)
   const routine = todayRoutines[0] || null
   const todayName = todayRoutines.map(r => r.name).join(' + ')
   const todayOvr = S.dayPlan[todayISO()] !== undefined
@@ -44,7 +46,12 @@ export default function Home() {
   const doneDays = new Set(S.workouts.map(w => w.d))
   // The last session logged for today, if any — what the row below reports instead of asking
   // you to start the one you already did. Last wins, so a second session names itself.
-  const doneToday = S.workouts.filter(w => w.d === todayISO()).at(-1) || null
+  // On a day split into sessions (a morning routine plus the gym one) the day is done once
+  // each has a workout; until then the row moves on to the session still to do.
+  const sessionsToday = daySessions(S, todayISO())
+  const loggedIds = new Set(S.workouts.filter(w => w.d === todayISO()).flatMap(w => [].concat(w.routineIds || [])))
+  const sessionPending = sessionsToday.length > 1 && sessionsToday.some(g => !g.some(id => loggedIds.has(id)))
+  const doneToday = sessionPending ? null : S.workouts.filter(w => w.d === todayISO()).at(-1) || null
   const strip = []
   for (let i = 0; i < 7; i++) {
     const d = new Date(wkStart); d.setDate(wkStart.getDate() + i)
@@ -64,7 +71,7 @@ export default function Home() {
   const bwPoints = S.bodyweight.slice(-30).map(b => ({ t: b.t || new Date(b.d).getTime(), y: b.w, d: b.d }))
 
   // today's session shown right under the week strip
-  const onToday = () => { if (S.active) nav('/workout'); else if (todayRoutines.length) startFlow(effectiveRoutineIds(S, todayISO())); else dayOverrideSheet(todayISO()) }
+  const onToday = () => { if (S.active) nav('/workout'); else if (todayRoutines.length) startFlow(todayIds); else dayOverrideSheet(todayISO()) }
 
   return <div className="narrow">
     <div className="hdr">

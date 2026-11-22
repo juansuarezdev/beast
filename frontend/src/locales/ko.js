@@ -740,6 +740,8 @@ export default {
   'Reps up to': '최대 횟수',
   'No automatic progression': '자동 증가 없음',
   'The next regular target continues from the last included workout.': '다음 일반 목표는 마지막으로 포함된 운동에서 이어집니다.',
+  'Morning routine': '아침 루틴',
+  'On a day with another routine it is a separate workout, done first.': '다른 루틴이 있는 날에는 먼저 하는 별도의 운동이 됩니다.',
   'Deload routine': '디로딩 루틴',
   'Its workouts do not count toward progression. They still show in history and statistics.': '이 루틴의 운동은 점진적 증가에 반영되지 않습니다. 기록과 통계에는 계속 표시됩니다.',
   'A deload routine opens at the numbers set here, so the progression above does not apply to it.': '디로딩 루틴은 여기서 정한 수치로 시작하므로 위의 점진적 증가가 적용되지 않습니다.',

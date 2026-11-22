@@ -740,6 +740,8 @@ export default {
   'Reps up to': 'Повт. до',
   'No automatic progression': 'Без автопрогрессии',
   'The next regular target continues from the last included workout.': 'Следующая обычная цель продолжает прогрессию от последней учтённой тренировки.',
+  'Morning routine': 'Утренняя программа',
+  'On a day with another routine it is a separate workout, done first.': 'В день с другой программой это отдельная тренировка, которая идёт первой.',
   'Deload routine': 'Разгрузочная программа',
   'Its workouts do not count toward progression. They still show in history and statistics.': 'Её тренировки не учитываются в прогрессии. Они по-прежнему видны в истории и статистике.',
   'A deload routine opens at the numbers set here, so the progression above does not apply to it.': 'Разгрузочная программа начинается с заданных здесь значений, поэтому прогрессия выше к ней не применяется.',

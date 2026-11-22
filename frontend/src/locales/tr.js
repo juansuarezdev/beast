@@ -740,6 +740,8 @@ export default {
   'Reps up to': 'Tekrar en çok',
   'No automatic progression': 'Otomatik ilerleme yok',
   'The next regular target continues from the last included workout.': 'Sonraki normal hedef, dahil edilen son antrenmandan devam eder.',
+  'Morning routine': 'Sabah rutini',
+  'On a day with another routine it is a separate workout, done first.': 'Başka bir rutinin olduğu günde ayrı bir antrenmandır ve önce yapılır.',
   'Deload routine': 'Deload rutini',
   'Its workouts do not count toward progression. They still show in history and statistics.': 'Antrenmanları ilerlemeye sayılmaz. Geçmişte ve istatistiklerde görünmeye devam eder.',
   'A deload routine opens at the numbers set here, so the progression above does not apply to it.': 'Deload rutini burada belirlenen değerlerle başlar, bu yüzden yukarıdaki ilerleme ona uygulanmaz.',

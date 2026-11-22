@@ -740,6 +740,8 @@ export default {
   'Reps up to': 'Reps jusqu’à',
   'No automatic progression': 'Pas de progression automatique',
   'The next regular target continues from the last included workout.': 'Le prochain objectif normal continue à partir de la dernière séance incluse.',
+  'Morning routine': 'Routine du matin',
+  'On a day with another routine it is a separate workout, done first.': 'Un jour avec une autre routine, c’est une séance à part, faite en premier.',
   'Deload routine': 'Routine de décharge',
   'Its workouts do not count toward progression. They still show in history and statistics.': 'Ses séances ne comptent pas pour la progression. Elles restent dans l’historique et les statistiques.',
   'A deload routine opens at the numbers set here, so the progression above does not apply to it.': 'Une routine de décharge démarre avec les valeurs définies ici, la progression ci-dessus ne s’y applique donc pas.',

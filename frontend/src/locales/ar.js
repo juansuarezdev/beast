@@ -1466,6 +1466,8 @@ export default {
   'Don’t count for progression': 'لا تحتسبه في التقدم',
   'This exercise, this session only': 'هذا التمرين، في هذه الجلسة فقط',
   'Not counted for progression': 'غير محتسب في التقدم',
+  'Morning routine': 'روتين صباحي',
+  'On a day with another routine it is a separate workout, done first.': 'في يوم فيه روتين آخر، يكون تمرينًا منفصلًا يُؤدّى أولًا.',
   'Deload routine': 'روتين تفريغ',
   'Its workouts do not count toward progression. They still show in history and statistics.': 'لا تُحتسب تدريباته في التقدم، وتبقى ظاهرة في السجل والإحصائيات.',
   'A deload routine opens at the numbers set here, so the progression above does not apply to it.': 'يبدأ روتين التفريغ بالأرقام المحددة هنا، لذا لا ينطبق عليه التقدم أعلاه.',

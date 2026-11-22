@@ -1410,6 +1410,8 @@ export default {
   'Don’t count for progression': 'Не враховувати в прогресії',
   'This exercise, this session only': 'Лише ця вправа, лише це тренування',
   'Not counted for progression': 'Не враховується в прогресії',
+  'Morning routine': 'Ранкова програма',
+  'On a day with another routine it is a separate workout, done first.': 'У день з іншою програмою це окреме тренування, яке йде першим.',
   'Deload routine': 'Розвантажувальна програма',
   'Its workouts do not count toward progression. They still show in history and statistics.': 'Її тренування не враховуються в прогресії. В історії та статистиці вони все одно є.',
   'A deload routine opens at the numbers set here, so the progression above does not apply to it.': 'Розвантажувальна програма починається із заданих тут значень, тож прогресія вище до неї не застосовується.',
