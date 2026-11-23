@@ -97,3 +97,35 @@ describe('editing the back-off plan', () => {
     expect(planChanged({ sets: 3, reps: 10, repsMin: 6, weight: 60 }, plain)).toBe(false)
   })
 })
+
+describe('a back-off at a fixed weight', () => {
+  const PULL = '0652'   // pull-up (bodyweight): the weight is the added load
+  const fixed = { weight: 5, repsMin: 6, reps: 10 }
+  const pull = { id: PULL, sets: 3, reps: 6, repsMin: 4, weight: 15, prog: 'double', backoff: fixed }
+
+  it('opens with the top set at the planned load and the back-offs at the fixed one', () => {
+    const rows = buildSets({ unit: 'kg', workouts: [] }, pull, { step: 2.5, planReps: true })
+    expect(rows.map(r => r.w)).toEqual([15, 5, 5])
+    expect(rows.map(r => r.r)).toEqual([6, 8, 8])
+    expect(setsRepsOf(pull)).toBe('1 × 4–6 + 2 × 6–10')
+  })
+
+  it('progresses the top set alone and leaves the back-offs where they were', () => {
+    const s = { unit: 'kg', startFrom: 'plan', workouts: [{ d: '2026-11-20', entries: [{ id: PULL, target: { ...pull }, sets: logged([[15, 6], [5, 10], [5, 10]]) }] }] }
+    const r = readSession(s.workouts[0].entries[0])
+    expect(r.reps).toEqual([6])
+    expect(r.ok).toBe(true)
+    const entry = buildPlannedEntry(s, pull, undefined)
+    expect(entry.sets[0].w).toBeGreaterThan(15)
+    expect(entry.sets.slice(1).map(x => x.w)).toEqual([5, 5])
+    expect(entry.target.backoff).toEqual(fixed)
+  })
+
+  it('is a plan change when moving between a percentage and a fixed weight, not when the weight is edited', () => {
+    const planned = plannedOf(pull)
+    expect(planned.bo).toBe('w:6:10')
+    expect(planChanged(planned, { ...pull, backoff: { ...fixed, weight: 7.5 } })).toBe(false)
+    expect(planChanged(planned, { ...pull, backoff: { pct: 33, repsMin: 6, reps: 10 } })).toBe(true)
+    expect(planChanged(plannedOf(cfg), cfg)).toBe(false)
+  })
+})

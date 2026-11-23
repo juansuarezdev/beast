@@ -146,6 +146,17 @@ describe('get_routine', () => {
     expect(JSON.parse(JSON.stringify(r)).exercises[1]).not.toHaveProperty('rest_sec')
   })
 
+  test('reports a top set + back-off plan by percentage or by fixed weight, and nothing without one', () => {
+    Object.assign(S.routines[0].ex[0], { mode: 'reps', sets: 3, reps: 8, backoff: { pct: 85, repsMin: 10, reps: 12 } })
+    Object.assign(S.routines[0].ex[1], { mode: 'reps', sets: 3, reps: 6, backoff: { weight: 0, repsMin: 8, reps: 12 } })
+    delete S.routines[0].ex[2]?.backoff
+
+    const r = call('get_routine', { routine_id: S.routines[0].id })
+    expect(r.exercises[0].backoff).toEqual({ pct: 85, reps_min: 10, reps: 12 })
+    expect(r.exercises[1].backoff).toEqual({ weight: 0, reps_min: 8, reps: 12 })
+    expect(JSON.parse(JSON.stringify(r)).exercises[2]).not.toHaveProperty('backoff')
+  })
+
   test('projects routine and exercise progression rules from prog', () => {
     S.routines[0].prog = 'greyskull'
     S.routines[0].ex[0].prog = 'double'

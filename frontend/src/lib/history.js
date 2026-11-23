@@ -424,6 +424,27 @@ export function effectiveRoutineIds(S, iso) {
 export function effectiveRoutines(S, iso) {
   return effectiveRoutineIds(S, iso).map(id => S.routines.find(r => r.id === id)).filter(Boolean)
 }
+/**
+ * A day's plan split into the sessions it is trained as. Routines marked `morning` (a short
+ * mobility block, say) are their own session, ahead of the rest, so planning one next to a gym
+ * routine does not merge the two into one workout. Without a morning routine this is the one
+ * combined session it always was: `[effectiveRoutineIds(S, iso)]`, or `[]` on a rest day.
+ */
+export function daySessions(S, iso) {
+  const ids = effectiveRoutineIds(S, iso)
+  const isMorning = id => S.routines.find(r => r.id === id)?.morning === true
+  return [ids.filter(isMorning), ids.filter(id => !isMorning(id))].filter(g => g.length)
+}
+/**
+ * The session to start next on `iso`: the first of `daySessions` no workout that day has
+ * logged yet, or the last one once every session is done (starting again repeats it, as a
+ * second session on a single-session day always did). `[]` on a rest day.
+ */
+export function nextSessionIds(S, iso) {
+  const groups = daySessions(S, iso)
+  const logged = new Set(S.workouts.filter(w => w.d === iso).flatMap(w => [].concat(w.routineIds || [], w.routineId || [])))
+  return groups.find(g => !g.some(id => logged.has(id))) || groups.at(-1) || []
+}
 export const effectiveRoutineId = (S, iso) => effectiveRoutineIds(S, iso)[0] ?? null
 export const effectiveRoutine = (S, iso) => effectiveRoutines(S, iso)[0] ?? null
 

@@ -421,6 +421,16 @@ export default function RoutineEdit() {
           else delete routine.excludeFromProgression
         })} />
       </Row>
+      {/* A morning routine planned on the same weekday as another one is its own workout, not
+          merged into that day's session (history.js daySessions). */}
+      <Row icon="sun" title={t('Morning routine')}
+        subtitle={t('On a day with another routine it is a separate workout, done first.')}>
+        <Switch checked={r.morning === true} onChange={v => update(s => {
+          const routine = s.routines.find(x => x.id === id)
+          if (v) routine.morning = true
+          else delete routine.morning
+        })} />
+      </Row>
     </div>
     <div className="small dim" style={{ margin: '-10px 2px 16px' }}>
       {r.excludeFromProgression

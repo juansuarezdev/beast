@@ -4,7 +4,7 @@ import { useUI } from './store/useUI.js'
 import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, smOf, searchExercises, exOr, isAssisted, betterWeight, beatsWeight } from './lib/exercises.js'
 import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile } from './lib/equipment.js'
 import { fmtDate, fmtDateRange, fmtNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/format.js'
-import { lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, setsDone, setsDoneActive, setUnitsTotal, lastBW, supersetUnits, sessionSections, unitOf, setLabel, defaultConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX } from './lib/history.js'
+import { lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, daySessions, workoutDay, workoutVolume, setsDone, setsDoneActive, setUnitsTotal, lastBW, supersetUnits, sessionSections, unitOf, setLabel, defaultConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX } from './lib/history.js'
 import { usesBar, defaultBarWeight, hasBarOverride, isNoBar } from './lib/bar.js'
 import { PLATE_SIZES, pairsOf, ownsPlates, withPlatePairs, withStandardPlates, withLoadKind, loadKindFor, baseWeightFor, dropGrid } from './lib/plates.js'
 import { toScale, rirOf, EFFORT_PRESETS, effortColor } from './lib/effort.js'
@@ -1487,7 +1487,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
   // Loaded carries, sled work and rucking count metres where reps go (lib/functional.js).
   const distance = mode === 'reps' && repUnitOf({ ...c, id: ex.id }) === 'm'
   // A top set with back-off sets (lib/topset.js): the first set decides progression, the others follow it
-  // at a percentage of its weight for more reps. Needs two or more sets of loaded reps, not per side.
+  // at a percentage of its weight (or a fixed weight) for more reps. Needs two or more sets of loaded reps, not per side.
   const canBackoff = mode === 'reps' && !perSide && (Number(c.sets) || 0) >= 2
   const backoff = canBackoff ? c.backoff : undefined
   const progressionPolicy = policyFor({ ...c, id: ex.id }, routine, mode)
@@ -1664,9 +1664,24 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
         <Switch checked={!!backoff} onChange={v => setC(x => ({ ...x, backoff: v ? { pct: BACKOFF_DEFAULT_PCT, repsMin: 10, reps: 12 } : undefined }))} />
       </Row>}
     </div>}
+    {/* The back-off weight is a percentage of the top set's, or a fixed weight — a weighted pull-up
+        at +15 with back-offs at +5, a weighted dip followed by plain dips at +0 (lib/topset.js). */}
+    {backoff && <div style={{ marginBottom: 8 }}>
+      <Segmented className="seg-range" value={backoff.weight != null ? 'fixed' : 'pct'}
+        onChange={v => setC(x => ({
+          ...x,
+          backoff: v === 'fixed'
+            ? { ...x.backoff, weight: x.backoff?.weight ?? Math.max(0, Math.round(((x.weight || 0) * (x.backoff?.pct ?? BACKOFF_DEFAULT_PCT)) / 100 / 2.5) * 2.5) }
+            : (({ weight, ...rest }) => ({ ...rest, pct: rest.pct ?? BACKOFF_DEFAULT_PCT }))(x.backoff || {}),
+        }))}
+        options={[{ value: 'pct', label: t('% of the top set') }, { value: 'fixed', label: t('Fixed weight') }]} />
+    </div>}
     {backoff && <div className="row cfgrow" style={{ marginBottom: 8, flexWrap: 'wrap' }}>
-      <Stepper label={t('Back-off weight (% of the top set)')} value={backoff.pct ?? BACKOFF_DEFAULT_PCT} step={5} min={50} max={95} decimal={false}
-        onChange={v => setC(x => ({ ...x, backoff: { ...x.backoff, pct: v } }))} />
+      {backoff.weight != null
+        ? <Stepper label={bw ? t('Back-off added weight ({0})', st.unit) : t('Back-off weight ({0})', st.unit)} value={backoff.weight} step={2.5}
+          onChange={v => setC(x => ({ ...x, backoff: { ...x.backoff, weight: v } }))} />
+        : <Stepper label={t('Back-off weight (% of the top set)')} value={backoff.pct ?? BACKOFF_DEFAULT_PCT} step={5} min={10} max={95} decimal={false}
+          onChange={v => setC(x => ({ ...x, backoff: { ...x.backoff, pct: v } }))} />}
       <Stepper label={t('Back-off reps from')} value={backoff.repsMin ?? backoff.reps} step={1} min={1} max={15} decimal={false}
         onChange={v => setC(x => ({ ...x, backoff: { ...x.backoff, repsMin: v } }))} />
       <Stepper label={t('Back-off reps up to')} value={backoff.reps} step={1} min={1} max={15} decimal={false}
@@ -1952,7 +1967,7 @@ function DayOverride({ iso, close }) {
   // like a run you forgot to start the app for (#284). Logging it opens "Log a past workout" on
   // that date with the day's routines picked, where the time and the duration can still change.
   const missed = iso < todayISO() && effIds.length > 0 && !workoutsOn(st, iso).length
-  const logIt = () => { close(); logPastWorkoutSheet({ iso, routineIds: effIds }) }
+  const logIt = () => { close(); logPastWorkoutSheet({ iso, routineIds: daySessions(st, iso).at(-1) || effIds }) }
   const set = v => {
     update(s => { if (!v) delete s.dayPlan[iso]; else s.dayPlan[iso] = v })
     close()

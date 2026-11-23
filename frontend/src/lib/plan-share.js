@@ -46,6 +46,8 @@ function convertedExercise(e, sourceUnit, destinationUnit) {
   if (out.weight != null) out.weight = convertWeight(out.weight, sourceUnit, destinationUnit)
   // A timed increment is seconds, not a load. Rep-mode increments are load overrides.
   if (modeOf(out) === 'reps' && out.inc > 0) out.inc = convertWeight(out.inc, sourceUnit, destinationUnit)
+  // A fixed back-off weight is a load too (lib/topset.js); a percentage travels as it is.
+  if (out.backoff && typeof out.backoff === 'object' && out.backoff.weight != null) out.backoff = { ...out.backoff, weight: convertWeight(out.backoff.weight, sourceUnit, destinationUnit) }
   return out
 }
 
