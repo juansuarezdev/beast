@@ -230,7 +230,9 @@ export function plannedOf(cfg) {
   if (mode === 'time' && c.sec > 0) out.sec = c.sec
   if (c.weight != null) out.weight = c.weight
   const bo = mode === 'reps' ? backoffOf(c) : null
-  if (bo) out.bo = `${bo.pct}:${bo.repsMin}:${bo.reps}`
+  // A fixed back-off weight reads as `w`, not its value: like the plan's own weight, editing it is not a
+  // change of sets or reps, but moving between a percentage and a fixed weight is.
+  if (bo) out.bo = `${bo.weight != null ? 'w' : bo.pct}:${bo.repsMin}:${bo.reps}`
   return out
 }
 // Work with no load to enter climbs in reps, then sets, when it is logged at 0: a bodyweight

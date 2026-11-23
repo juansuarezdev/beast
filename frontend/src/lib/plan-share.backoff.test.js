@@ -29,3 +29,25 @@ describe('a plan file with a top set and back-off sets', () => {
     expect('backoff' in out.routines[0].ex[0]).toBe(false)
   })
 })
+
+describe('a plan file with a back-off at a fixed weight', () => {
+  const PULL = '0652'
+  const fixed = { weight: 5, repsMin: 6, reps: 10 }
+  const S = { unit: 'kg', week: {}, customEx: [], routines: [routine([{ id: PULL, sets: 3, reps: 6, weight: 15, backoff: fixed }, { id: '0251', sets: 3, reps: 8, weight: 12, backoff: { weight: 0, repsMin: 8, reps: 12 } }])] }
+
+  it('carries the fixed weight out and back in, 0 included', () => {
+    const bundle = buildPlanBundle(S, 'x')
+    expect(bundle.routines[0].ex.map(e => e.backoff)).toEqual([fixed, { weight: 0, repsMin: 8, reps: 12 }])
+    const draft = { unit: 'kg', routines: [], week: {}, customEx: [] }
+    mergePlan(draft, parsePlan(JSON.stringify(bundle), 'kg'), { schedule: true })
+    expect(draft.routines[0].ex.map(e => e.backoff)).toEqual([fixed, { weight: 0, repsMin: 8, reps: 12 }])
+  })
+
+  it('converts the fixed weight with the plan unit, and leaves a percentage alone', () => {
+    const lb = parsePlan(JSON.stringify(buildPlanBundle(S, 'x')), 'lb').routines[0].ex
+    expect(lb[0].backoff).toEqual({ weight: 11, repsMin: 6, reps: 10 })
+    expect(lb[1].backoff.weight).toBe(0)
+    const pct = parsePlan(JSON.stringify(buildPlanBundle({ ...S, routines: [routine([{ id: LIFT, sets: 3, reps: 10, weight: 60, backoff: { pct: 85, reps: 12 } }])] }, 'x')), 'lb').routines[0].ex[0]
+    expect(pct.backoff).toEqual({ pct: 85, repsMin: 12, reps: 12 })
+  })
+})

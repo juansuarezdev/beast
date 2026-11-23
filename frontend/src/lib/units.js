@@ -42,6 +42,8 @@ const convTarget = (cfg, from, to) => {
   // A per-exercise increment is a load too — 2.5 kg is 5 lb, not 2.5 lb.
   if (out.inc > 0 && (out.mode == null || out.mode === 'reps')) out.inc = convertWeight(out.inc, from, to)
   if (Array.isArray(out.warmup)) out.warmup = out.warmup.map(w => (w && w.weight != null ? { ...w, weight: convertWeight(w.weight, from, to) } : w))
+  // A fixed back-off weight (lib/topset.js) is a load; a percentage is not.
+  if (out.backoff && typeof out.backoff === 'object' && out.backoff.weight != null) out.backoff = { ...out.backoff, weight: convertWeight(out.backoff.weight, from, to) }
   return out
 }
 // A bar is a stamped object, not a number: the 45 lb bar IS the 20 kg bar (44.1 lb), so an

@@ -48,6 +48,17 @@ describe('convertStateUnit', () => {
     expect(S.unit).toBe('kg')                       // the input is not mutated
     expect(S.workouts[0].entries[0].sets[0].w).toBe(80)
   })
+
+  it('converts a fixed back-off weight and leaves a percentage as it is', () => {
+    const T = { unit: 'kg', routines: [{ id: 'r', ex: [
+      { id: '0652', sets: 3, reps: 6, weight: 15, backoff: { weight: 5, repsMin: 6, reps: 10 } },
+      { id: '0025', sets: 3, reps: 5, weight: 80, backoff: { pct: 85, repsMin: 8, reps: 10 } },
+    ] }] }
+    const out = convertStateUnit(T, 'lb')
+    expect(out.routines[0].ex[0].backoff).toEqual({ weight: 11, repsMin: 6, reps: 10 })
+    expect(out.routines[0].ex[1].backoff).toEqual({ pct: 85, repsMin: 8, reps: 10 })
+    expect(T.routines[0].ex[0].backoff.weight).toBe(5)
+  })
   it('is a no-op for the unit already in use', () => {
     expect(convertStateUnit(S, 'kg')).toBe(S)
   })
