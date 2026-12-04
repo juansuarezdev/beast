@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beast · mock de rediseño</title>
+<style>
+:root{
+  --bg:#090807; --card:#161211; --raise:#201b19; --line:#322b28; --field:#0d0b0a;
+  --bone:#eeeae4; --dim:#a59d97; --faint:#8a817c;
+  --red:#d2353b; --red-text:#f2686d; --green:#4cc552;
+  --cond:"DIN Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;
+  --body:"Avenir Next",-apple-system,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:var(--bone);font-family:var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* galería */
+.gallery{display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:32px 16px}
+figure figcaption{color:var(--dim);font-size:14px;padding:0 4px 10px}
+.gallery .phone{border:1px solid var(--line);border-radius:48px}
+body.solo figcaption{display:none}
+
+/* teléfono */
+.phone{width:393px;height:852px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.status{height:54px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0;font-weight:600;font-size:16px;flex:none}
+.status i{width:25px;height:12px;border:1.5px solid var(--bone);border-radius:4px;box-shadow:inset 0 0 0 2px var(--bg);background:var(--bone)}
+.scroll{flex:1;overflow-y:auto;padding:6px 16px 20px;scrollbar-width:none}
+.scroll>*+*{margin-top:12px}
+
+/* tipografía */
+h1,h2,h3,.cond{font-family:var(--cond);text-transform:uppercase;font-weight:700;line-height:1}
+h1{font-size:32px;letter-spacing:.2px}
+h2{font-size:40px;line-height:.98}
+h3{font-size:23px;line-height:1.05}
+.kicker{font-family:var(--cond);text-transform:uppercase;letter-spacing:1.6px;font-size:15px;color:var(--faint)}
+.kicker.red{color:var(--red-text)}
+.sub{font-size:13px;color:var(--dim);line-height:1.4}
+.sub b{color:var(--bone);font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+
+.head{display:flex;align-items:center;gap:12px}
+.head .grow{flex:1;min-width:0}
+.iconbtn{width:44px;height:44px;border-radius:15px;background:var(--card);display:grid;place-items:center;flex:none}
+.card{background:var(--card);border-radius:24px;padding:16px}
+
+/* semana */
+.week{padding:12px 10px 10px}
+.weekhead{display:flex;align-items:center;justify-content:space-between;text-align:center}
+.weekhead h3{font-size:27px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.day{height:76px;border-radius:15px;background:var(--raise);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.day small{font-family:var(--cond);font-size:15px;color:var(--dim)}
+.day span{font-size:17px;font-weight:600}
+.day em{width:7px;height:7px;border-radius:50%;background:#4a423e}
+.day em.done{background:var(--green)}
+.day.rest span{color:var(--faint)}
+.day.today{background:var(--red)}
+.day.today small,.day.today span{color:#fff}
+.day.today em{background:#fff}
+
+/* pestañas en píldora */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-radius:20px;padding:5px}
+.seg b{height:44px;border-radius:15px;display:grid;place-items:center;font-family:var(--cond);text-transform:uppercase;font-size:17px;letter-spacing:.8px;color:var(--dim);padding-top:3px}
+.seg b.on{background:var(--bone);color:#14100f}
+
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-family:var(--cond);text-transform:uppercase;letter-spacing:.8px;font-size:15px;border:1px solid var(--line);border-radius:99px;padding:6px 12px 3px;color:var(--dim)}
+.tag.main{border-color:#6e2428;color:var(--red-text)}
+.tag.ok{border-color:#24572a;color:var(--green)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border-radius:20px;padding:13px 14px 11px}
+.stat strong{display:block;font-family:var(--cond);font-size:34px;line-height:1}
+.stat span{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+
+/* ejercicio */
+.exhead{display:flex;gap:12px;align-items:flex-start}
+.exnum{font-family:var(--cond);font-size:38px;line-height:.9;color:var(--red-text);width:22px;flex:none;padding-top:3px}
+.exhead .grow{flex:1;min-width:0}
+.exhead h3{margin-bottom:5px}
+.last{display:flex;gap:8px;align-items:baseline;margin-top:12px;font-size:13px;color:var(--dim)}
+.last .kicker{white-space:nowrap}
+
+.grid{display:grid;grid-template-columns:36px 1fr 1fr 62px 44px;gap:7px;align-items:center}
+.grid.cols{margin-top:12px;text-align:center;font-family:var(--cond);text-transform:uppercase;letter-spacing:1.2px;font-size:14px;color:var(--faint)}
+.phase{display:flex;align-items:center;gap:10px;margin:12px 0 6px;font-family:var(--cond);text-transform:uppercase;letter-spacing:1.4px;font-size:14px;color:var(--dim)}
+.phase::after{content:"";height:1px;background:var(--line);flex:1}
+.set{margin-top:7px}
+.set .n{height:46px;display:grid;place-items:center;font-family:var(--cond);font-size:23px;color:var(--dim)}
+.f{height:46px;border-radius:14px;background:var(--field);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;gap:4px;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.f sup{font-size:9px;color:var(--dim);position:relative;top:1px}
+.check{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#5d544f}
+.set.done .check{background:var(--green);border-color:var(--green);color:#07210a}
+.set.done .f{border-color:transparent;background:var(--raise)}
+.set.done .n{color:var(--green)}
+.set.now .f{border-color:var(--red);border-width:2px}
+.set.now .n{color:var(--bone)}
+.set.now .check{border-color:var(--bone);color:var(--bone)}
+.set.todo .f{color:var(--faint)}
+.set.drop .f{height:44px;font-size:16px}
+.set.drop .n{font-size:15px;height:44px}
+
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px}
+.ghost{height:44px;border-radius:14px;background:var(--raise);font-family:var(--cond);text-transform:uppercase;letter-spacing:.8px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px;padding-top:3px;color:var(--bone)}
+.cta{height:56px;width:100%;border-radius:18px;background:var(--bone);color:#14100f;font-family:var(--cond);text-transform:uppercase;letter-spacing:1px;font-size:22px;display:flex;align-items:center;justify-content:center;gap:10px;padding-top:4px}
+.cta.quiet{background:var(--raise);color:var(--bone)}
+
+.mini{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.mini .grow{flex:1;min-width:0}
+.mini h3{font-size:20px}
+.mini.ok .exnum{color:var(--green)}
+.dot{width:32px;height:32px;border-radius:50%;background:var(--green);color:#07210a;display:grid;place-items:center;flex:none}
+
+/* barra inferior */
+.dock{flex:none;border-top:1px solid #1d1917;background:#0e0c0b;padding:8px 12px 28px;position:relative}
+.dock::after{content:"";position:absolute;bottom:8px;left:129px;width:135px;height:5px;border-radius:3px;background:var(--bone)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+.tabs div{height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:var(--faint)}
+.tabs div.on{color:var(--bone)}
+.tabs .play{width:54px;height:54px;border-radius:19px;background:var(--bone);color:#14100f;justify-self:center}
+
+/* cabecera de sesión */
+.sessionhead{flex:none;padding:2px 16px 10px}
+.clock{font-family:var(--cond);font-size:30px;line-height:1;padding-top:6px}
+.progress{display:flex;gap:3px;margin-top:10px}
+.progress i{height:5px;flex:1;border-radius:3px;background:var(--raise)}
+.progress i.d{background:var(--green)}
+.progresslabel{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:6px}
+
+/* descanso */
+.rest{flex:none;margin:0 8px 8px;background:var(--raise);border-radius:26px;padding:14px 14px 12px}
+.resttop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.rest .time{font-family:var(--cond);font-size:68px;line-height:.82;font-variant-numeric:tabular-nums}
+.rest .next{text-align:right;font-size:13px;color:var(--dim);line-height:1.4}
+.rest .next b{display:block;color:var(--bone);font-size:16px}
+.bar{height:6px;border-radius:3px;background:var(--field);margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.restbtns{display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr;gap:7px}
+.restbtns .ghost{background:var(--card)}
+.restbtns .ghost.main{background:var(--bone);color:#14100f}
+.rest.ready{border:2px solid var(--bone)}
+.rest.ready .restbtns{grid-template-columns:1fr 2fr}
+
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.meter{height:6px;border-radius:3px;background:var(--field);margin-top:7px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--bone)}
+.meter i.full{background:var(--green)}
+.big{font-family:var(--cond);font-size:46px;line-height:1}
+.chart{width:100%;height:90px;stroke:var(--bone);margin-top:8px}
+</style>
+</head>
+<body>
+<main class="gallery" id="app"></main>
+<script>
+const P = {
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  left:'<path d="M15 5l-7 7 7 7"/>', right:'<path d="M9 5l7 7-7 7"/>', down:'<path d="M5 9l7 7 7-7"/>',
+  check:'<path d="M4 12.5l5 5L20 6.5"/>', more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
+  play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>', plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+  home:'<path d="M3 11l9-8 9 8v10H3z"/>', plan:'<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', dumb:'<path d="M6 6v12M3 9v6M18 6v12M21 9v6M6 12h12"/>',
+  note:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>'
+};
+const icon = n => `<svg viewBox="0 0 24 24">${P[n]}</svg>`;
+const btn = (n, label) => `<button class="iconbtn" aria-label="${label}">${icon(n)}</button>`;
+
+const status = `<div class="status"><span>18:42</span><i></i></div>`;
+const tabbar = (center = 'Empezar') => `<nav class="dock"><div class="tabs">
+  <div class="on">${icon('home')}Inicio</div><div>${icon('plan')}Plan</div>
+  <div class="play" aria-label="${center}">${icon('play')}</div>
+  <div>${icon('chart')}Estadísticas</div><div>${icon('dumb')}Ejercicios</div></div></nav>`;
+
+const week = doneToday => {
+  const d = [['L',30,'done'],['M',1,'rest'],['X',2,'done'],['J',3,'rest'],['V',4,'today'],['S',5,''],['D',6,'rest']];
+  return `<section class="card week">
+    <div class="weekhead">${btn('left','Semana anterior')}
+      <div><h3>Semana 3</h3><div class="sub">30 nov – 6 dic · Torso / pierna</div></div>
+      ${btn('right','Semana siguiente')}</div>
+    <div class="days">${d.map(([l,n,s]) => `<div class="day ${s}"><small>${l}</small><span class="num">${n}</span>
+      <em class="${s==='done'||(s==='today'&&doneToday)?'done':''}"></em></div>`).join('')}</div></section>`;
+};
+const greeting = `<header class="head"><div class="grow"><h1>Hola, Álex</h1><div class="sub">Viernes 4 de diciembre</div></div>${btn('gear','Ajustes')}</header>`;
+const seg = on => `<div class="seg">${['Entreno','Peso','Objetivos'].map(t => `<b class="${t===on?'on':''}">${t}</b>`).join('')}</div>`;
+const dayHead = (tag = '') => `<section><div class="row"><span class="kicker red">Viernes · Día 3</span>${tag}</div>
+  <h2 style="margin:6px 0 10px">Torso · empuje</h2>
+  <div class="tags"><span class="tag main">Pectoral</span><span class="tag">Deltoides</span><span class="tag">Tríceps</span></div></section>`;
+const stats = (a, b, c) => `<div class="stats">${[a,b,c].map(([v,l]) => `<div class="stat"><strong class="num">${v}</strong><span>${l}</span></div>`).join('')}</div>`;
+
+const exHead = (n, name, plan, right = btn('more','Opciones')) => `<div class="exhead"><div class="exnum">${n}</div>
+  <div class="grow"><h3>${name}</h3><div class="sub">${plan}</div></div>${right}</div>`;
+const lastWeek = t => `<div class="last"><span class="kicker">Semana pasada</span><span class="num">${t}</span></div>`;
+const cols = `<div class="grid cols"><span>Serie</span><span>Kg</span><span>Reps</span><span>RIR</span><span>${'Hecho'}</span></div>`;
+// delta: ▲ / ▼ frente a la semana pasada
+const set = (state, n, kg, reps, rir, delta = '', extra = '') => `<div class="grid set ${state} ${extra}">
+  <div class="n">${n}</div><div class="f">${kg}</div><div class="f">${reps}${delta ? `<sup>${delta}</sup>` : ''}</div><div class="f">${rir}</div>
+  <div class="check" aria-label="${state==='done'?'Completada':'Pendiente'}">${icon('check')}</div></div>`;
+const phase = t => `<div class="phase">${t}</div>`;
+const actions = `<div class="actions"><button class="ghost">${icon('plus')}Calent.</button><button class="ghost">${icon('minus')}Serie</button><button class="ghost">${icon('plus')}Serie</button></div>`;
+const mini = (n, name, sub, done) => `<section class="card mini ${done?'ok':''}"><div class="exnum">${n}</div>
+  <div class="grow"><h3>${name}</h3><div class="sub">${sub}</div></div>
+  ${done ? `<div class="dot">${icon('check')}</div>` : icon('down')}</section>`;
+
+/* ---------- inicio ---------- */
+const home = `${status}<div class="scroll">${greeting}${week(false)}${seg('Entreno')}${dayHead()}
+  ${stats([6,'Ejercicios'],[18,'Series'],['6.240','Kg volumen'])}
+  <button class="cta">${icon('play')}Empezar entreno</button>
+  <section class="card">${exHead(1,'Press de banca con barra','<b>1 top set + 2 back-off</b> · 6–10 reps · descanso 2:30', btn('down','Plegar'))}
+    ${lastWeek('80 kg × 7 · 70 kg × 10, 9')}${cols}
+    ${set('todo',1,'82,5',7,1)}${set('todo',2,'72,5',10,2)}${set('todo',3,'72,5',10,2)}</section>
+  ${mini(2,'Press inclinado con mancuernas','3 × 8–12 · 28 kg')}
+  ${mini(3,'Press militar sentado','3 × 8–10 · 40 kg')}
+  ${mini(4,'Elevaciones laterales','3 × 12–15 · 10 kg')}
+  ${mini(5,'Fondos en paralelas','3 × 8–12 · peso corporal')}
+  ${mini(6,'Extensión de tríceps en polea','3 × 10–15 · 25 kg')}
+</div>${tabbar()}`;
+
+const homeDone = `${status}<div class="scroll">${greeting}${week(true)}${seg('Entreno')}${dayHead('<span class="tag ok">Completado</span>')}
+  ${stats([6,'Ejercicios'],[18,'Series'],['6.410','Kg volumen'])}
+  <button class="cta quiet">${icon('note')}Editar entreno</button>
+  ${mini(1,'Press de banca con barra','82,5 × 7 · 72,5 × 11, 10',true)}
+  ${mini(2,'Press inclinado con mancuernas','28 × 11, 10, 9',true)}
+  ${mini(3,'Press militar sentado','40 × 10, 9, 8',true)}
+  <section class="card"><div class="kicker">Siguiente sesión</div><div class="row" style="margin-top:8px"><div><h3>Pierna</h3><div class="sub">Mañana, sábado 5 · 5 ejercicios</div></div>${icon('right')}</div></section>
+</div>${tabbar()}`;
+
+const meter = (name, val, pct) => `<div style="margin-top:14px"><div class="row"><span style="font-size:14px">${name}</span><span class="sub num">${val}</span></div>
+  <div class="meter"><i class="${pct>=100?'full':''}" style="width:${pct}%"></i></div></div>`;
+const homeMore = `${status}<div class="scroll">${greeting}${seg('Peso')}
+  <section class="card"><div class="row"><span class="kicker">Peso corporal</span><div style="display:flex;gap:7px"><button class="ghost" style="width:76px">Meta</button><button class="ghost" style="width:96px">${icon('plus')}Anotar</button></div></div>
+    <div class="big num">78,4 <span style="font-size:22px;color:var(--dim)">kg</span></div><div class="sub num">▼ 0,6 kg en 30 días · meta 76,0</div>
+    <svg class="chart" viewBox="0 0 320 90" preserveAspectRatio="none"><path d="M0 22L40 30L80 26L120 44L160 40L200 55L240 52L280 66L320 70"/></svg></section>
+  <section class="card"><div class="row"><span class="kicker">Objetivos</span><button class="ghost" style="width:92px">Editar</button></div>
+    ${meter('Press de banca 100 kg','82,5 / 100',82)}${meter('Entrenos esta semana','2 / 4',50)}${meter('Dominadas seguidas','10 / 10',100)}</section>
+  <section class="card"><div class="kicker">Racha</div><div class="stats" style="margin-top:10px">
+    ${[['7','Semanas'],['2','Esta semana'],['84','Total']].map(([v,l]) => `<div class="stat" style="background:var(--raise)"><strong>${v}</strong><span>${l}</span></div>`).join('')}</div></section>
+  <section class="card row"><div><h3>Check-in de hoy</h3><div class="sub">Sueño, energía y molestias</div></div>${icon('right')}</section>
+</div>${tabbar()}`;
+
+/* ---------- sesión en curso ---------- */
+const sHead = (time, done) => `<header class="sessionhead"><div class="head">${btn('left','Volver')}
+  <div class="grow"><h3>Torso · empuje</h3><div class="sub">En curso</div></div>
+  <div class="clock num">${time}</div>${btn('check','Terminar')}</div>
+  <div class="progress">${Array.from({length:18},(_,i)=>`<i class="${i<done?'d':''}"></i>`).join('')}</div>
+  <div class="progresslabel"><span>${done} de 18 series</span></div></header>`;
+
+const bench = (rows) => `<section class="card">${exHead(1,'Press de banca con barra','6–10 reps · descanso 2:30 · mejor 82,5 kg')}
+  ${lastWeek('80 kg × 7 · 70 kg × 10, 9')}${cols}${rows}${actions}</section>`;
+
+const sessionStart = `${status}${sHead('06:12',0)}<div class="scroll">
+  ${bench(`${phase('Calentamiento')}${set('done',1,40,10,'–')}${set('now',2,60,5,'–')}
+    ${phase('Top set')}${set('todo',1,'82,5',7,1)}
+    ${phase('Back-off · −12 %')}${set('todo',1,'72,5',10,2)}${set('todo',2,'72,5',10,2)}`)}
+  ${mini(2,'Press inclinado con mancuernas','3 × 8–12 · 28 kg')}
+</div>
+<div class="dock" style="padding-top:10px"><button class="cta quiet">Terminar antes · 0/18</button></div>`;
+
+const benchMid = bench(`${phase('Top set')}${set('done',1,'82,5',7,1)}
+  ${phase('Back-off · −12 %')}${set('done',1,'72,5',11,2,'▲1')}${set('now',2,'72,5',10,2)}`);
+
+const sessionRest = `${status}${sHead('14:37',2)}<div class="scroll">${benchMid}
+  ${mini(2,'Press inclinado con mancuernas','3 × 8–12 · 28 kg')}
+</div>
+<aside class="rest"><div class="resttop"><div><div class="kicker">Descanso</div><div class="time">1:48</div></div>
+  <div class="next">Siguiente<b class="num">Back-off 2 · 72,5 × 10</b>Press de banca</div></div>
+  <div class="bar"><i style="width:72%"></i></div>
+  <div class="restbtns"><button class="ghost">−15 s</button><button class="ghost">+15 s</button><button class="ghost">Pausa</button><button class="ghost main">Saltar</button></div></aside>
+<div style="height:22px;flex:none"></div>`;
+
+const sessionReady = `${status}${sHead('16:25',2)}<div class="scroll">${benchMid}
+  ${mini(2,'Press inclinado con mancuernas','3 × 8–12 · 28 kg')}
+</div>
+<aside class="rest ready"><div class="resttop"><div><div class="kicker">Descanso terminado</div><div class="time">¡Listo!</div></div>
+  <div class="next">Ahora<b class="num">72,5 × 10 · RIR 2</b>Back-off 2</div></div>
+  <div class="bar"><i style="width:100%"></i></div>
+  <div class="restbtns"><button class="ghost">Cerrar</button><button class="ghost main">${icon('check')}Serie hecha</button></div></aside>
+<div style="height:22px;flex:none"></div>`;
+
+const sessionSets = `${status}${sHead('48:03',17)}<div class="scroll">
+  ${mini(4,'Elevaciones laterales','3 series · 10 × 15, 14, 12',true)}
+  ${mini(5,'Fondos en paralelas','3 series · 12, 11, 9',true)}
+  <section class="card">${exHead(6,'Extensión de tríceps en polea','10–15 reps · drop set · descanso 1:30')}
+    ${lastWeek('25 kg × 12, 11, 10')}${cols}
+    ${set('done',1,25,13,1,'▲1')}${set('done',2,25,11,0)}
+    ${set('done','D1',20,8,0,'','drop')}
+    ${set('now',3,25,10,1,'')}
+    ${set('todo','D1',20,8,0,'','drop')}
+    <div class="actions" style="grid-template-columns:1fr 1fr 1fr"><button class="ghost">${icon('plus')}Drop</button><button class="ghost">${icon('minus')}Serie</button><button class="ghost">${icon('plus')}Serie</button></div></section>
+</div>
+<div class="dock" style="padding-top:10px"><button class="cta">${icon('check')}Terminar entreno</button></div>`;
+
+const SCREENS = [
+  ['inicio','Inicio · entreno del día',home],
+  ['inicio-completado','Inicio · día completado',homeDone],
+  ['inicio-peso','Inicio · peso, objetivos y racha',homeMore],
+  ['sesion','Sesión · calentamiento y series pendientes',sessionStart],
+  ['sesion-descanso','Sesión · descansando',sessionRest],
+  ['sesion-listo','Sesión · descanso terminado',sessionReady],
+  ['sesion-final','Sesión · drop set y final',sessionSets]
+];
+// ?s=<id> muestra una sola pantalla; ?y=<px> la desplaza
+const q = new URLSearchParams(location.search);
+const only = q.get('s');
+const app = document.getElementById('app');
+app.innerHTML = SCREENS.filter(s => !only || s[0] === only)
+  .map(([id,title,html]) => `<figure id="${id}"><figcaption>${title}</figcaption><div class="phone">${html}</div></figure>`).join('');
+if (only) {
+  document.body.classList.add('solo');
+  app.style.cssText = 'display:block;padding:0';
+  const s = app.querySelector('.scroll');
+  s.scrollTop = Number(q.get('y') || 0);
+}
+</script>
+</body>
+</html>
