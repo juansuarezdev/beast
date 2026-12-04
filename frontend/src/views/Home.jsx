@@ -73,6 +73,10 @@ export default function Home() {
   // today's session shown right under the week strip
   const onToday = () => { if (S.active) nav('/workout'); else if (todayRoutines.length) startFlow(todayIds); else dayOverrideSheet(todayISO()) }
 
+  // The day's exercises, listed under the week card while there is still a session to start.
+  const plan = !S.active && !doneToday ? todayRoutines.flatMap(r => r.ex) : []
+  const setsOf = e => Number(e.sets) || 1
+
   return <div className="narrow">
     <div className="hdr">
       <div><h1>{user ? t('Hi {0}', user.name) : 'Beast'}</h1><div className="sub">{today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>
@@ -122,6 +126,21 @@ export default function Home() {
         </Button>
       </div>}
     </div>
+
+    {plan.length > 0 && <div className="dayplan">
+      <div className="daystats">
+        <div><strong>{plan.length}</strong><span>{t('Exercises')}</span></div>
+        <div><strong>{plan.reduce((n, e) => n + setsOf(e), 0)}</strong><span>{t('Sets')}</span></div>
+      </div>
+      <Button variant="primary" icon="play" onClick={onToday}>{t('Start workout')}</Button>
+      {plan.map((e, i) => <div key={i} className="card dayex" {...tappable(onToday)}>
+        <span className="dayex-n">{i + 1}</span>
+        <div className="dayex-t">
+          <div className="dayex-name">{exerciseNameFor(EXIDX[e.id] || { n: t('Unknown exercise') })}</div>
+          <div className="muted small">{t('{0} sets', setsOf(e))}</div>
+        </div>
+      </div>)}
+    </div>}
 
     {/* Jump to the gym check-in cards (QR membership codes). Shown here as a quick tap on
         arrival at the gym; folds away per user via the "Gym check-in" switch in Settings. */}

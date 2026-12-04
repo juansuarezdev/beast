@@ -41,7 +41,8 @@ export default function RestTimer() {
   // Pause sits between them as an icon (#193): it holds the time, it neither adds nor ends it.
   // A rest that is over has nothing left to hold, so Ready offers no pause.
   return (
-    <div id="timer" className={'rest' + (timer.paused ? ' paused' : '')}>
+    <div id="timer" className={'rest' + (timer.paused ? ' paused' : '') + (timer.ready ? ' ready' : '')}>
+      <div className="kicker">{t('Rest')}</div>
       <div className="head">
         <div className="t" role={timer.ready ? 'status' : undefined}>{timer.ready ? t('Ready') : clock(timer.left)}</div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>

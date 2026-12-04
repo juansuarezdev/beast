@@ -1732,3 +1732,106 @@ body.chips-dragging *{cursor:inherit}
 [dir="rtl"] .hm-wrap,[dir="rtl"] .cal-grid{direction:ltr}
 /* Tight tracking is tuned for Latin; Arabic is a connected script and gets none. */
 [dir="rtl"] *{letter-spacing:0}
+
+/* ============================================================ redesign ===
+   Near-black ground, warm dark cards, red as the only accent, green only for completed,
+   condensed uppercase titles (docs/mockups/rediseno). Fonts ship with the system. Condensed
+   titles keep line-height at 1.15 or more: below that DIN's accents and descenders collide
+   with whatever sits above or below. */
+:root{
+  --cond:"DIN Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;
+  --r-card:24px;--r-lg:22px;--r:14px;
+  --acc-text:var(--acc);
+}
+:root:not([data-theme="light"]){
+  --bg:#090807;--bg-el:#0e0c0b;--surface:#161211;--surface-2:#201b19;--surface-3:#322b28;
+  --label:#eeeae4;--label-2:#a59d97;--label-3:#8a817c;--label-4:#4a423e;
+  --sep:#322b28;--sep-op:#1d1917;
+  --green:#4cc552;
+  --cta:#eeeae4;--cta-ink:#14100f;
+}
+:root[data-accent="red"]{--acc:#d2353b;--acc-2:#a8282d;--on-acc:#fff}
+:root:not([data-theme="light"])[data-accent="red"]{--acc-text:#f2686d}
+.accent,.tag.acc,#tabbar button.on,a{color:var(--acc-text)}
+
+/* titles */
+.hdr h1,.wtitle,.extitle,.today-row .ttl,.dayex-name{
+  font-family:var(--cond);font-weight:700;text-transform:uppercase;letter-spacing:.01em;
+}
+.hdr h1{font-size:36px;line-height:1.15}
+@media (max-width:420px){.hdr h1{font-size:33px}}
+.card h2{
+  font-family:var(--cond);font-weight:700;text-transform:uppercase;
+  font-size:16px;line-height:1.3;letter-spacing:.09em;
+}
+
+/* buttons, tags */
+.iconbtn{border-radius:15px}
+.btn{border-radius:18px;min-height:44px}
+.btn:not(.sm):not(.xs){font-family:var(--cond);text-transform:uppercase;letter-spacing:.05em;font-size:20px;line-height:1.2}
+.btn.sm,.btn.xs{min-height:36px;border-radius:14px}
+:root:not([data-theme="light"]) .btn.primary{background:var(--cta);color:var(--cta-ink)}
+.tag{border-radius:99px;white-space:nowrap}
+
+/* bottom bar */
+#tabbar button.start .cir{border-radius:19px;box-shadow:none}
+:root:not([data-theme="light"]) #tabbar button.start:not(.rec) .cir{background:var(--cta);color:var(--cta-ink)}
+:root:not([data-theme="light"]) #tabbar button.start:not(.rec) span:not(.cir){color:var(--label)}
+
+/* week strip and today */
+.wday{border-radius:15px;background:var(--surface-2);padding-block:9px}
+.wday .lbl{font-family:var(--cond);font-size:14px;line-height:1.3;color:var(--label-2)}
+.wday .dot.plan{background:var(--label-4)}
+.wday .dot.done{background:var(--green)}
+.wday.today{background:var(--acc)}
+.wday.today .lbl{color:var(--on-acc)}
+.wday.today .num{background:none;color:var(--on-acc);box-shadow:none}
+.wday.today .dot.plan{background:var(--on-acc)}
+.wday.today .dot.done{box-shadow:0 0 0 2px var(--on-acc)}
+.today-row .lrow-i{display:none}
+.today-row .lbl2{font-family:var(--cond);letter-spacing:.1em;font-size:16px;line-height:1.3;color:var(--acc-text)}
+.today-row .ttl{font-size:34px;line-height:1.15;white-space:normal;overflow-wrap:break-word}
+
+/* the day's plan */
+.dayplan{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.dayplan .card{margin-bottom:0}
+.daystats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.daystats>div{background:var(--surface);border-radius:20px;padding:10px 14px;min-width:0}
+.daystats strong{display:block;font-family:var(--cond);font-size:36px;line-height:1.2}
+.daystats span{display:block;font-size:11px;line-height:1.4;color:var(--label-2);text-transform:uppercase;letter-spacing:.05em}
+.dayex{display:flex;align-items:center;gap:14px;cursor:pointer}
+.dayex-n{font-family:var(--cond);font-size:34px;line-height:1.2;color:var(--acc-text);min-width:24px;flex:none}
+.dayex-t{min-width:0;flex:1}
+.dayex-name{font-size:22px;line-height:1.2;overflow-wrap:break-word}
+
+/* live session */
+.wtitle{font-size:23px;line-height:1.2;overflow-wrap:break-word}
+.hdr>div:has(>.wtitle){flex:1;min-width:0}
+.extitle{font-size:26px!important;line-height:1.18!important;font-weight:700!important;overflow-wrap:break-word}
+.wprog i{background:var(--green)}
+.sethead{font-family:var(--cond);letter-spacing:.09em}
+.setrow .n,.setrow-side>.n{background:none;font-family:var(--cond);font-size:21px}
+.setrow .stp,.setrow .effcell,.setrow .effcell-stp{border-radius:14px}
+.setrow .stp{background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--surface-3)}
+.setrow.now .stp{box-shadow:inset 0 0 0 2px var(--acc)}
+.setrow.done{opacity:1}
+.setrow.done .n{background:none;color:var(--green)}
+.setrow.done .stp{background:var(--surface-2);box-shadow:none}
+.chk,.ck{border-radius:50%}
+.chk.on{background:var(--green);color:#07210a}
+.setrow.now .chk:not(.on){box-shadow:inset 0 0 0 2px var(--label)}
+
+/* rest: clock large, label above it, nothing sharing a line box */
+#timer{border-radius:26px;background:var(--surface-2)}
+#timer .t{font-family:var(--cond);font-weight:700;font-size:34px;line-height:1.2;letter-spacing:0;white-space:nowrap;flex:none}
+#timer.rest{gap:6px}
+#timer.rest .kicker{font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:16px;line-height:1.3;color:var(--label-2)}
+#timer.rest .head{flex-direction:column;align-items:stretch;gap:6px}
+#timer.rest .t{font-size:min(64px,16vw);line-height:1.15;text-transform:uppercase}
+/* "Ready" is a word in 16 languages: let a long one wrap at a space, never clip. */
+#timer.ready .t{white-space:normal;overflow-wrap:break-word}
+#timer.rest .bar{flex:none;height:6px}
+#timer.rest .acts{margin-top:6px}
+#timer.rest .acts .btn{min-height:44px}
+#timer.ready{border:2px solid var(--label)}
+body.resting #app{padding-bottom:calc(300px + var(--sab))}
