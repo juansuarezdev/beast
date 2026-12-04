@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { restActions } from '../components/RestTimer.jsx'
+import { useRestActions } from '../components/RestTimer.jsx'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { workoutControls } from '../lib/workout-controls.js'
@@ -8,7 +8,7 @@ import { exOr, betterWeight, beatsWeight } from '../lib/exercises.js'
 import { usesBar } from '../lib/bar.js'
 import { loadKindFor, baseWeightFor, inventoryFor, rowLoad, sameLoad, plateDelta, dropGrid } from '../lib/plates.js'
 import { compareSetTo, smartRestForSet } from '../lib/set-compare.js'
-import { nextSessionIds, lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, freestyleConfig, defaultConfig, setsDoneActive, setUnitsTotal, supersetUnits, unitOf, setLabel, modeOf, isBw, isPerSide, repStep, EFFORT, effortOf, stepEffort, capEffort, cascadeWeight, insertWarmupRow, removeRowAt, pairAdjacent, unpairSuperset, cleanupSg, applyIntensifierPlan, pinnedNoteFor, exNoteFor, setsRepsOf } from '../lib/history.js'
+import { nextSessionIds, lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, freestyleConfig, defaultConfig, setsDoneActive, setUnitsTotal, workUnitsTotal, workUnitsDone, supersetUnits, unitOf, setLabel, modeOf, isBw, isPerSide, repStep, EFFORT, effortOf, stepEffort, capEffort, cascadeWeight, insertWarmupRow, removeRowAt, pairAdjacent, unpairSuperset, cleanupSg, applyIntensifierPlan, pinnedNoteFor, exNoteFor, setsRepsOf } from '../lib/history.js'
 import { fmtNum, fmtPlate, exerciseNameText, fmtDate, todayISO, exCount, DAYN } from '../lib/format.js'
 import { speedUnitOf, toSpeed, fromSpeed } from '../lib/speed.js'
 import { cardioKindFromName, distanceKmOf, distanceStep, distanceUnit, fromKm, paceText, toKm, withDistanceKm, withMinutes } from '../lib/cardio.js'
@@ -19,7 +19,6 @@ import { beep, vibrate, unlock } from '../lib/sound.js'
 import { t, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { api, beacon } from '../lib/api.js'
 import { insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor } from '../lib/supersetFlow.js'
-import Media from '../components/Media.jsx'
 import { startFlow, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, exitWorkoutEdit, workoutCompleteSheet, confirmSheet, exerciseNoteSheet, sessionNoteSheet, renameWorkoutSheet, swapActiveWorkoutExercise, barWeightSheet, menuSheet, effortPickerSheet, exerciseHistorySheet, addRoutineToSessionSheet } from '../sheets.jsx'
 import { effortColor } from '../lib/effort.js'
 import Icon from '../components/Icon.jsx'
@@ -96,8 +95,8 @@ const RTL_LETTER = /[֐-ࣿיִ-﷿ﹰ-﻿]/
 // The +/- of a field only show while it has focus: a tap on them must not take it away.
 const keepFocus = { 'data-pm': '', onMouseDown: e => e.preventDefault() }
 const clockOf = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
-// "Set" as a column header and button label, from the "Set {0}" every language already has.
-const setWord = () => t('Set {0}', '').trim()
+// "Set" as a column header and button label.
+const setWord = () => t('Set')
 
 /* ---------- one exercise block (reps: weight×reps · time: a held duration · cardio: duration+speed) ---------- */
 // `compact` shrinks the block for a superset member; `dense` (compact view) goes further and
@@ -387,9 +386,16 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
   const openMore = () => menuSheet({
     title: exerciseNameFor(ex),
     titleClass: exerciseNameClass(ex),
+    // What the card has no room for: kind of exercise, muscle and equipment.
+    subtitle: [
+      cardio && t('Cardio'),
+      perSide && t('Per side'),
+      (ex.tg || ex.bp) && t(MUSCLE_NAME[ex.tg] || ex.tg || ex.bp),
+      ex.eq && t(ex.eq),
+    ].filter(Boolean).join(' · '),
     items: [
       { icon: 'pencil', label: entry.note ? t('Edit note') : t('Add note'), sub: entry.note || undefined, onClick: () => exerciseNoteSheet(entryIdx) },
-      { icon: 'info', label: t('Details'), onClick: () => exerciseDetailSheet(ex) },
+      { icon: 'info', label: t('Details'), onClick: () => exerciseDetailSheet(ex, { minimizable: true }) },
       { icon: 'history', label: t('History'), sub: last ? t('Last time') + ' ' + fmtDate(last.d) : undefined, onClick: () => exerciseHistorySheet(entry.id) },
       onProgressionSettings && { icon: 'chartLine', label: t('Progression settings'), sub: guidance ? t(guidance.policyLabel) : undefined, onClick: onProgressionSettings },
       onNoProg && { icon: 'pause', label: t('Don’t count for progression'), sub: t('This exercise, this session only'), on: entry.noProg === true, onClick: () => onNoProg(entry.noProg !== true) },
@@ -562,7 +568,7 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
   const restSec = restSecFor(S.active.entries, [entryIdx], S.restSec)
   const facts = [
     restSec > 0 && t('Rest') + ' ' + clockOf(restSec),
-    !dense && best > 0 && t('Best:') + ' ' + fmtNum(best) + ' ' + S.unit,
+    !dense && best > 0 && t('Best:') + ' ' + fmtNum(best) + '\u00a0' + S.unit,
   ].filter(Boolean).join(' · ')
   const canPlan = !!(guidance && onProgressionSettings) && !dense
   const subLine = <>{planLine}{planLine && facts ? ' · ' : ''}{facts}</>
@@ -571,7 +577,7 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
       {num != null && <span className="exnum" aria-hidden="true">{num}</span>}
       <div className="exhead-t">
         {/* image, video, muscle and equipment are one tap away, on the name */}
-        <button type="button" className={'extitle' + (compact || dense ? ' mini' : '') + ' ' + (exerciseNameClass(ex) || '')} onClick={() => exerciseDetailSheet(ex)}>{exerciseNameFor(ex)}</button>
+        <button type="button" className={'extitle' + (compact || dense ? ' mini' : '') + ' ' + (exerciseNameClass(ex) || '')} onClick={() => exerciseDetailSheet(ex, { minimizable: true })}>{exerciseNameFor(ex)}</button>
         {canPlan ? <button type="button" className="exsub" aria-expanded={showPlan} onClick={() => setShowPlan(v => !v)}>
           <span>{planLine || facts ? subLine : t(guidance.policyLabel)}</span><Icon name={showPlan ? 'chevronUp' : 'chevronDown'} />
         </button> : (planLine || facts) ? <div className="exsub">{subLine}</div> : null}
@@ -830,8 +836,9 @@ function ActiveWorkout() {
     // With only the current card open, moving on to the next exercise brings it into view too.
   }, [workoutView, expandAll ? null : cur])
 
-  const total = setUnitsTotal(A.entries)
-  const done = setsDoneActive(A)
+  // Progress counts effective sets: warm-ups are not part of it.
+  const total = workUnitsTotal(A.entries)
+  const done = workUnitsDone(A.entries)
 
   const mutEntry = (idx, fn) => update(s => { fn(s.active.entries[idx]) }, true)
   // Clearing an optional field drops the key rather than storing null, so a set only carries
@@ -1018,15 +1025,20 @@ function ActiveWorkout() {
     document.body.classList.add('insession')
     return () => document.body.classList.remove('insession')
   }, [])
-  // The rest panel's "Set done" ticks the row marked as current.
+  // The rest panel's "Set done" ticks the row marked as current; on a per-side row, the side
+  // still to do (left first), so the sides and the row's own tick never disagree.
+  const setDoneRef = useRef()
+  setDoneRef.current = () => {
+    const a = useStore.getState().S.active
+    const i = a?.entries[a.cur]?.sets.findIndex(x => !x.done) ?? -1
+    if (i < 0) return
+    const row = a.entries[a.cur].sets[i]
+    toggle(a.cur, i, isSideSet(row) ? (row.sides.L.done ? 'R' : 'L') : undefined)
+  }
   useEffect(() => {
-    restActions.setDone = () => {
-      const a = useStore.getState().S.active
-      const i = a?.entries[a.cur]?.sets.findIndex(x => !x.done) ?? -1
-      if (i >= 0) toggle(a.cur, i)
-    }
-    return () => { restActions.setDone = null }
-  })
+    useRestActions.setState({ setDone: () => setDoneRef.current() })
+    return () => useRestActions.setState({ setDone: null })
+  }, [])
   const openViewMenu = () => menuSheet({
     items: [
       A.backfill && A.entries.length > 0 && { icon: 'checkCircle', label: t('Mark all sets done'), onClick: markAllDone },
@@ -1034,6 +1046,8 @@ function ActiveWorkout() {
       !editing && { icon: 'plus', label: t('Add routine'), sub: t('Bring another routine into this session'), onClick: addRoutineToSessionSheet },
       noProgSwitchable && { icon: 'pause', label: t('Don’t count for progression'), sub: t('Every exercise in this workout'), on: sessionNoProg(A), onClick: toggleSessionNoProg },
       { icon: 'list', label: t('Layout'), sub: LAYOUT_LABEL[workoutView] || LAYOUT_LABEL.cards, onClick: openLayoutMenu },
+      { icon: 'pencil', label: A.note ? t('Edit session note') : t('Add session note'), sub: A.note || undefined, onClick: sessionNoteSheet },
+      !editing && { icon: 'trash', label: t('Discard'), danger: true, onClick: discard },
     ],
   })
   const openProgressionSettings = idx => {
@@ -1432,7 +1446,7 @@ function ActiveWorkout() {
     ) : <div className="empty"><div className="ico"><Icon name="shuffle" /></div>{t('Freestyle workout — add your first exercise.')}</div>}
 
     <div style={{ height: 12 }} />
-    {wc.exerciseButtons && A.entries.length > 0 && <div className="muted small" style={{ marginBottom: 6 }}>{t('Move, swap and remove below act on the exercise marked {0}.', t('Current'))}</div>}
+    {wc.exerciseButtons && A.entries.length > 0 && (expandAll || units.some(u => u.length > 1 && u.includes(cur))) && <div className="muted small" style={{ marginBottom: 6 }}>{t('Move, swap and remove below act on the exercise marked {0}.', t('Current'))}</div>}
     <Button onClick={() => exercisePicker((ex, quick) => {
       // A freehand add inherits the current unit's routine (its `rid`) so it lands in that
       // routine's block in a combined session and gets a real prescription; a routine-less
@@ -1495,14 +1509,9 @@ function ActiveWorkout() {
       </div>
     </>}
     <div style={{ height: 10 }} />
-    {/* Wrapping up is when you know how the session went, so the note sits with the finish
-        button rather than somewhere in the header. */}
+    {/* Session note, layout, discard and the rest of what acts on the whole session. */}
     <div className="sessionacts">
-      <Button size="sm" icon="pencil" variant={A.note ? 'tinted' : undefined} onClick={sessionNoteSheet}>
-        {A.note ? t('Edit session note') : t('Add session note')}
-      </Button>
-      <Button size="sm" icon="more" aria-label={t('Workout view')} onClick={openViewMenu}>{t('Workout view')}</Button>
-      {!editing && <Button size="sm" icon="trash" aria-label={t('Discard')} onClick={discard}>{t('Discard')}</Button>}
+      <Button size="sm" icon="more" variant={A.note ? 'tinted' : undefined} aria-label={t('Workout view')} onClick={openViewMenu} />
     </div>
     <div className="workout-end-spacer" />
     <div className="sessiondock">{(() => {

@@ -2,7 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import RestTimer from './RestTimer.jsx'
+import RestTimer, { useRestActions } from './RestTimer.jsx'
 import { useUI } from '../store/useUI.js'
 import { useStore } from '../store/useStore.js'
 
@@ -109,5 +109,40 @@ describe('RestTimer label and ready state', () => {
     expect(has('ready')).toBe(false)
     act(() => vi.advanceTimersByTime(2000))
     expect(has('ready')).toBe(true)
+  })
+})
+
+describe('RestTimer next set and Set done', () => {
+  const rows = [
+    { w: 40, r: 10, done: true, phase: 'warmup' },
+    { w: 82.5, r: 6, done: true },
+    { w: 72.5, r: 10, done: false },
+  ]
+  const ready = () => {
+    useStore.setState({ S: { ...originalS, sound: false, unit: 'kg', active: { cur: 0, entries: [{ id: '0025', sets: rows }] } } })
+    act(() => useUI.getState().startRest(1, 0))
+    mount()
+    act(() => vi.advanceTimersByTime(1000))
+  }
+  afterEach(() => useRestActions.setState({ setDone: null }))
+
+  it('numbers the next set like the table and keeps number and unit together', () => {
+    ready()
+    expect(host.querySelector('.nextset b').textContent).toBe('Set 2 · 72.5 kg × 10')
+  })
+
+  it('offers no Set done while no session screen is there to tick it', () => {
+    ready()
+    expect(host.querySelector('#timer .setdone')).toBeNull()
+    expect(host.querySelector('#timer .skip').textContent).toBe('Dismiss')
+  })
+
+  it('ticks through the session screen and closes the rest', () => {
+    const setDone = vi.fn()
+    useRestActions.setState({ setDone })
+    ready()
+    act(() => host.querySelector('#timer .setdone').click())
+    expect(setDone).toHaveBeenCalledTimes(1)
+    expect(useUI.getState().timer).toBeNull()
   })
 })

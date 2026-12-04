@@ -7,6 +7,10 @@ import { nextPrescription } from '../lib/progression.js'
 import { buildCombinedEntries } from '../lib/session-merge.js'
 import { buildCompletedWorkout } from '../lib/finish-workout.js'
 import { isWarmupRow } from '../lib/workout-model.js'
+import { useRestActions } from '../components/RestTimer.jsx'
+import { registerCustom } from '../lib/exercises.js'
+import { _setLangState } from '../lib/i18n-core.js'
+import de from '../locales/de.js'
 
 const mocks = vi.hoisted(() => {
   const state = {
@@ -185,9 +189,12 @@ async function pressProgression(index = 0) {
 }
 
 async function requestDiscard() {
-  const button = container.querySelector('button[aria-label="Discard"]')
+  const button = container.querySelector('button[aria-label="Workout view"]')
   expect(button).toBeTruthy()
   await act(async () => { button.dispatchEvent(new dom.Event('click', { bubbles: true })) })
+  const item = mocks.menuSheet.mock.calls.at(-1)[0].items.find(i => i && i.label === 'Discard')
+  expect(item).toBeTruthy()
+  await act(async () => { item.onClick() })
 }
 
 async function rerender() {
@@ -1666,7 +1673,7 @@ describe('workout view header menu', () => {
     await mount([exercise('plain-bench', [false])], 0, { active: { workoutView: 'list', routineIds: [] } })
 
     const menu = await openMenu()
-    expect(menu.items.filter(Boolean).map(it => it.label)).toEqual(['Rename workout', 'Add routine', 'Don’t count for progression', 'Layout'])
+    expect(menu.items.filter(Boolean).map(it => it.label)).toEqual(['Rename workout', 'Add routine', 'Don’t count for progression', 'Layout', 'Add session note', 'Discard'])
     expect(item(menu, 'Don’t count for progression')).toMatchObject({ sub: 'Every exercise in this workout', on: false })
     expect(item(menu, 'Layout').sub).toBe('List')
 
@@ -1998,7 +2005,7 @@ describe('the reference line: last time or best set', () => {
     await act(async () => { line().dispatchEvent(new dom.Event('click', { bubbles: true })) })
     await rerender()
     expect(line().textContent).toMatch(/^Best set \(.+\): 80×5$/)
-    expect(container.textContent).toContain('Best: 80 kg')
+    expect(container.textContent).toContain('Best: 80\u00a0kg')
   })
 
   // Arabic: a set right after the label took the label's direction and read 8×60, while the
@@ -2067,5 +2074,87 @@ describe('mark all sets done while logging a past workout', () => {
   it('is only there for a past workout', async () => {
     await mount([exercise('plain-bench', [false])], 0, { active: { routineIds: [] } })
     expect(labels(await openMenu())).not.toContain('Mark all sets done')
+  })
+})
+
+describe('stacked session screen', () => {
+  afterEach(unmount)
+  const press = async el => {
+    expect(el).toBeTruthy()
+    await act(async () => { el.dispatchEvent(new dom.Event('click', { bubbles: true })) })
+  }
+  const setDone = async () => {
+    await act(async () => { useRestActions.getState().setDone() })
+    await rerender()
+  }
+
+  it('"Set done" ticks the pending side of a per-side set, left first', async () => {
+    const side = () => ({ w: 20, r: 8, done: false })
+    await mount([{ id: '0025', target: { mode: 'reps', reps: 8, weight: 20, side: true }, sets: [{ w: 20, r: 8, done: false, sides: { L: side(), R: side() } }] }])
+    const row = () => mocks.S.active.entries[0].sets[0]
+
+    await setDone()
+    expect([row().sides.L.done, row().sides.R.done, row().done]).toEqual([true, false, false])
+    await setDone()
+    expect([row().sides.L.done, row().sides.R.done, row().done]).toEqual([true, true, true])
+  })
+
+  it('"Set done" is only on offer while the session is on screen', async () => {
+    await mount([exercise('0025', [false])])
+    expect(useRestActions.getState().setDone).toBeTypeOf('function')
+    await unmount()
+    expect(useRestActions.getState().setDone).toBeNull()
+  })
+
+  it('counts effective sets in the progress bar and the dock, not warm-ups', async () => {
+    const entry = exercise('0025', [true, false])
+    entry.sets.unshift({ w: 20, r: 10, done: true, phase: 'warmup' })
+    await mount([entry])
+    expect(container.querySelectorAll('.wprog i')).toHaveLength(2)
+    expect(container.querySelectorAll('.wprog i.d')).toHaveLength(1)
+    expect(container.querySelector('.wprog-l').textContent).toBe('1/2 sets')
+    expect(container.querySelector('.sessiondock button').textContent).toBe('Finish early · 1/2')
+  })
+
+  it('hides the tab bar for as long as the session is open, with a back button in the header', async () => {
+    await mount([exercise('0025', [false])])
+    const body = document.body
+    expect(body.classList.contains('insession')).toBe(true)
+    expect(container.querySelector('.whdr button[aria-label="Back"]')).toBeTruthy()
+    await unmount()
+    expect(body.classList.contains('insession')).toBe(false)
+  })
+
+  it('names the warm-up, top set and back-off groups', async () => {
+    const entry = exercise('0025', [false, false, false], { target: { mode: 'reps', sets: 3, reps: 10, repsMin: 6, weight: 60, backoff: { pct: 85, repsMin: 10, reps: 14 } } })
+    entry.sets.unshift({ w: 20, r: 10, done: false, phase: 'warmup' })
+    await mount([entry])
+    expect([...container.querySelectorAll('.setph')].map(e => e.textContent)).toEqual(['Warm-up', 'Top set', 'Back-off'])
+    expect([...container.querySelectorAll('.setrow button.n')].map(e => e.textContent)).toEqual(['1', '1', '2', '3'])
+  })
+
+  const subtitle = async () => {
+    await press(container.querySelector('.excard .exhead .row .iconbtn:last-child'))
+    return mocks.menuSheet.mock.calls.at(-1)[0].subtitle
+  }
+
+  it("names a custom exercise's target muscle by its display name", async () => {
+    registerCustom([{ id: 'cqa1', n: 'QA Custom Thrust', bp: 'upper legs', eq: 'barbell', custom: true, tg: 'gluteal', sm: [], primaries: ['gluteal'], secondaries: [], muscleGroups: ['gluteal'] }])
+    try {
+      await mount([exercise('cqa1', [false])])
+      const text = await subtitle()
+      expect(text).toContain('Glutes')
+      expect(text).not.toContain('gluteal')
+    } finally { registerCustom([]) }
+  })
+
+  it('keeps the cardio target translated (burpee, de)', async () => {
+    _setLangState('de', de, null, null)
+    try {
+      await mount([exercise('1160', [false])])
+      const text = await subtitle()
+      expect(text).toContain('Herz-Kreislauf')
+      expect(text).not.toContain('Cardiovascular system')
+    } finally { _setLangState('en', null, null, null) }
   })
 })

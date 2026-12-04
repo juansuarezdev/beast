@@ -1,15 +1,18 @@
 import { useEffect } from 'react'
+import { create } from 'zustand'
 import { useUI } from '../store/useUI.js'
 import { useStore } from '../store/useStore.js'
 import { t, exerciseNameFor } from '../lib/i18n.js'
 import { exOr } from '../lib/exercises.js'
 import { fmtNum } from '../lib/format.js'
+import { isSideSet, isWarmupRow } from '../lib/workout-model.js'
 import { Button } from './ui.jsx'
 
 const clock = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
 
-// Filled in by the live session, so the panel can tick the current set once the rest is over.
-export const restActions = { setDone: null }
+// Filled in while the live session is on screen, so the panel can tick the current set once the
+// rest is over. Anywhere else it stays empty and the panel offers no "Set done".
+export const useRestActions = create(() => ({ setDone: null }))
 
 // One bar, two meanings: the rest countdown between sets, and the work countdown during a
 // timed set (issue #16). They are mutually exclusive by construction — startWork() stops any
@@ -22,9 +25,15 @@ export default function RestTimer() {
   const on = work || timer
   const active = useStore(s => s.S?.active)
   const unit = useStore(s => s.S?.unit)
+  const setDone = useRestActions(s => s.setDone)
   const entry = active?.entries?.[active.cur]
   const setIdx = entry ? entry.sets.findIndex(x => !x.done) : -1
   const next = setIdx >= 0 ? entry.sets[setIdx] : null
+  // Numbered as the table numbers it: warm-ups and work sets count separately.
+  const warm = !!next && isWarmupRow(next)
+  const phaseNum = next ? entry.sets.slice(0, setIdx + 1).filter(x => isWarmupRow(x) === warm).length : 0
+  // A per-side row shows the numbers of the side still to do.
+  const load = next && isSideSet(next) ? next.sides[next.sides.L.done ? 'R' : 'L'] : next
   // The bar is fixed above the tab bar and floats over whatever is beneath it — during a
   // rest that was the next set's row. Extra bottom padding lets the page scroll clear.
   useEffect(() => {
@@ -60,7 +69,7 @@ export default function RestTimer() {
       </div>
       {next && <div className="nextset">
         <span className="kicker2">{t('Next')}</span>
-        <b>{t('Set {0}', setIdx + 1)}{next.w > 0 && next.r > 0 ? ' · ' + fmtNum(next.w) + ' ' + unit + ' × ' + next.r : ''}</b>
+        <b>{warm ? t('Warm-up') + ' ' + phaseNum : t('Set {0}', phaseNum)}{load.w > 0 && load.r > 0 ? ' · ' + fmtNum(load.w) + '\u00a0' + unit + '\u00a0×\u00a0' + load.r : ''}</b>
         <span>{exerciseNameFor(exOr(entry.id))}</span>
       </div>}
       <div className="acts">
@@ -69,8 +78,8 @@ export default function RestTimer() {
         {!timer.ready && <Button size="sm" className="pause" icon={timer.paused ? 'play' : 'pause'}
           aria-label={t(timer.paused ? 'Resume' : 'Pause')} aria-pressed={!!timer.paused}
           onClick={timer.paused ? resumeRest : pauseRest} />}
-        <Button size="sm" variant={timer.ready && next ? 'plain' : 'primary'} className="skip" onClick={stopRest}>{t(timer.ready ? 'Dismiss' : 'Skip')}</Button>
-        {timer.ready && next && <Button size="sm" variant="primary" icon="check" className="setdone" onClick={() => { stopRest(); restActions.setDone?.() }}>{t('Set done')}</Button>}
+        <Button size="sm" variant={timer.ready && next && setDone ? 'plain' : 'primary'} className="skip" onClick={stopRest}>{t(timer.ready ? 'Dismiss' : 'Skip')}</Button>
+        {timer.ready && next && setDone && <Button size="sm" variant="primary" icon="check" className="setdone" onClick={() => { stopRest(); setDone() }}>{t('Set done')}</Button>}
       </div>
     </div>
   )
