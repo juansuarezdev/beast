@@ -7,8 +7,8 @@ Mock estático, con datos inventados. No toca el código de la app.
 Abrir `index.html`: muestra todas las pantallas. `index.html?s=sesion-descanso` muestra una
 sola a 393×852 (`&y=470` la desplaza).
 
-Capturas PNG: `sh capturar.sh` (usa el Chromium headless de Playwright). **Todavía no se han
-generado ni se ha revisado el render.**
+Capturas PNG (`01`–`08`): `sh capturar.sh` (usa el Chromium headless de Playwright). Hay que
+regenerarlas después de cambiar `index.html`.
 
 | Id | Pantalla |
 |---|---|
@@ -30,8 +30,9 @@ Rutinas, historial en detalle y selector de entreno quedan fuera.
   de un vistazo qué toca. Completada: fondo plano y check verde. Pendiente: texto gris.
 - **Verde solo para completado.** Las flechas ▲/▼ de comparación van en gris.
 - **Columnas kg, reps, RIR**, en el orden que ya usa Beast (la referencia pone reps primero).
-- **Pestañas Entreno / Peso / Objetivos:** reparten lo que hoy es un único scroll en Inicio.
-  Beast no tiene «Comida», así que no se inventa.
+- **Pestañas Entreno / Peso / Objetivos:** sacan del scroll del entreno el resto de lo que hoy
+  hay en Inicio. La captura de «Peso» muestra además objetivos, racha y check-in; el reparto
+  exacto entre pestañas queda por decidir. Beast no tiene «Comida», así que no se inventa.
 - **Descanso en grande y abajo**, con la siguiente serie y su carga; al terminar, el botón
   principal marca la serie.
 - **Barra de progreso** con un tramo por serie efectiva (el calentamiento no cuenta).
@@ -51,7 +52,7 @@ Los colores están como variables CSS al principio de `index.html`.
 
 ## Pendiente de comprobar
 
-- Render en un iPhone real o en las capturas (cortes de texto, métricas de DIN Condensed).
+- Vista en un iPhone real (las capturas salen del Chromium de escritorio).
 - Contraste WCAG AA: los colores se eligieron para cumplirlo, pero no se ha medido.
 - Áreas táctiles de 44 pt: el número de serie (que abre el menú de la serie) mide 36 pt de
   ancho.

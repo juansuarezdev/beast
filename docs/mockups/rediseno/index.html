@@ -56,7 +56,7 @@ h3{font-size:23px;line-height:1.05}
 .day span{font-size:17px;font-weight:600}
 .day em{width:7px;height:7px;border-radius:50%;background:#4a423e}
 .day em.done{background:var(--green)}
-.day.rest span{color:var(--faint)}
+.day.off span{color:var(--faint)}
 .day.today{background:var(--red)}
 .day.today small,.day.today span{color:#fff}
 .day.today em{background:#fff}
@@ -133,10 +133,11 @@ h3{font-size:23px;line-height:1.05}
 /* descanso */
 .rest{flex:none;margin:0 8px 8px;background:var(--raise);border-radius:26px;padding:14px 14px 12px}
 .resttop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.rest .time{font-family:var(--cond);font-size:68px;line-height:.82;font-variant-numeric:tabular-nums}
+.rest .time{font-family:var(--cond);font-size:68px;line-height:1;margin-top:2px;text-transform:uppercase;font-variant-numeric:tabular-nums}
 .rest .next{text-align:right;font-size:13px;color:var(--dim);line-height:1.4}
 .rest .next b{display:block;color:var(--bone);font-size:16px}
-.bar{height:6px;border-radius:3px;background:var(--field);margin:12px 0;overflow:hidden}
+.bar{height:6px;border-radius:3px;background:var(--field);margin:8px 0 12px;overflow:hidden}
+.indicator{flex:none;width:135px;height:5px;border-radius:3px;background:var(--bone);margin:4px auto 8px}
 .bar i{display:block;height:100%;background:var(--red)}
 .restbtns{display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr;gap:7px}
 .restbtns .ghost{background:var(--card)}
@@ -156,7 +157,7 @@ h3{font-size:23px;line-height:1.05}
 <main class="gallery" id="app"></main>
 <script>
 const P = {
-  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  gear:'<path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/>',
   left:'<path d="M15 5l-7 7 7 7"/>', right:'<path d="M9 5l7 7-7 7"/>', down:'<path d="M5 9l7 7 7-7"/>',
   check:'<path d="M4 12.5l5 5L20 6.5"/>', more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
   play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>', plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
@@ -174,7 +175,7 @@ const tabbar = (center = 'Empezar') => `<nav class="dock"><div class="tabs">
   <div>${icon('chart')}Estadísticas</div><div>${icon('dumb')}Ejercicios</div></div></nav>`;
 
 const week = doneToday => {
-  const d = [['L',30,'done'],['M',1,'rest'],['X',2,'done'],['J',3,'rest'],['V',4,'today'],['S',5,''],['D',6,'rest']];
+  const d = [['L',30,'done'],['M',1,'off'],['X',2,'done'],['J',3,'off'],['V',4,'today'],['S',5,''],['D',6,'off']];
   return `<section class="card week">
     <div class="weekhead">${btn('left','Semana anterior')}
       <div><h3>Semana 3</h3><div class="sub">30 nov – 6 dic · Torso / pierna</div></div>
@@ -246,7 +247,7 @@ const sHead = (time, done) => `<header class="sessionhead"><div class="head">${b
   <div class="progress">${Array.from({length:18},(_,i)=>`<i class="${i<done?'d':''}"></i>`).join('')}</div>
   <div class="progresslabel"><span>${done} de 18 series</span></div></header>`;
 
-const bench = (rows) => `<section class="card">${exHead(1,'Press de banca con barra','6–10 reps · descanso 2:30 · mejor 82,5 kg')}
+const bench = (rows) => `<section class="card">${exHead(1,'Press de banca con barra','6–10 reps · descanso 2:30 · mejor 82,5&nbsp;kg')}
   ${lastWeek('80 kg × 7 · 70 kg × 10, 9')}${cols}${rows}${actions}</section>`;
 
 const sessionStart = `${status}${sHead('06:12',0)}<div class="scroll">
@@ -267,7 +268,7 @@ const sessionRest = `${status}${sHead('14:37',2)}<div class="scroll">${benchMid}
   <div class="next">Siguiente<b class="num">Back-off 2 · 72,5 × 10</b>Press de banca</div></div>
   <div class="bar"><i style="width:72%"></i></div>
   <div class="restbtns"><button class="ghost">−15 s</button><button class="ghost">+15 s</button><button class="ghost">Pausa</button><button class="ghost main">Saltar</button></div></aside>
-<div style="height:22px;flex:none"></div>`;
+<div class="indicator"></div>`;
 
 const sessionReady = `${status}${sHead('16:25',2)}<div class="scroll">${benchMid}
   ${mini(2,'Press inclinado con mancuernas','3 × 8–12 · 28 kg')}
@@ -276,7 +277,7 @@ const sessionReady = `${status}${sHead('16:25',2)}<div class="scroll">${benchMid
   <div class="next">Ahora<b class="num">72,5 × 10 · RIR 2</b>Back-off 2</div></div>
   <div class="bar"><i style="width:100%"></i></div>
   <div class="restbtns"><button class="ghost">Cerrar</button><button class="ghost main">${icon('check')}Serie hecha</button></div></aside>
-<div style="height:22px;flex:none"></div>`;
+<div class="indicator"></div>`;
 
 const sessionSets = `${status}${sHead('48:03',17)}<div class="scroll">
   ${mini(4,'Elevaciones laterales','3 series · 10 × 15, 14, 12',true)}
