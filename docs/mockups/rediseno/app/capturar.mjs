@@ -20,7 +20,7 @@ const shell = () => {
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 const chrome = spawn(process.env.CHROME || shell(), ['--headless', '--hide-scrollbars', '--remote-debugging-port=9333',
-  '--user-data-dir=' + mkdtempSync(join(tmpdir(), 'cap-'))], { stdio: 'ignore' })
+  '--user-data-dir=' + mkdtempSync(join(tmpdir(), 'cap-')), 'about:blank'], { stdio: 'ignore' })
 process.on('exit', () => chrome.kill())
 
 let page
@@ -138,6 +138,11 @@ const shot = async (name, { medir = true, png = guardar } = {}) => {
   if (bad.length) console.log(name, bad)
   console.log(bad.length ? 'MAL' : 'ok', name)
 }
+const empezar = async () => {
+  await click('#tabbar button.start')
+  await run(`(() => { [...document.querySelectorAll('button')].find(b => /sin pesar|without weigh|ohne|без взвеш/i.test(b.textContent))?.click() })()`)
+  await sleep(900)
+}
 const load = async () => { await send('Page.navigate', { url: URL_APP }); await sleep(3000) }
 
 // Modo demo con textos largos: nombre de usuario y de rutina largos, un ejercicio propio de
@@ -177,7 +182,7 @@ for (const [w, h, lang] of [[320, 568, 'es'], [393, 852, 'es'], [1024, 768, 'es'
   await shot(p + '-1-inicio')
   await run('scrollTo(0, 420)'); await sleep(300)
   await shot(p + '-2-inicio-ejercicios')
-  await click('#tabbar button.start')
+  await empezar()
   await shot(p + '-3-sesion-pendiente')
   await click('.setrow .chk')
   await shot(p + '-4-descanso')
@@ -193,13 +198,13 @@ for (const [w, h, lang] of [[320, 568, 'es'], [393, 852, 'es'], [1024, 768, 'es'
   await shot(p + '-6-final')
 
   await preparar(lang, { mode: 'reps', side: true, reps: 16 })
-  await click('#tabbar button.start')
+  await empezar()
   await click('.setrow.side .chk')
   await run(`document.querySelector('.setrow.side').scrollIntoView({ block: 'center' })`); await sleep(300)
   await shot(p + '-7-unilateral')
 
   await preparar(lang, { mode: 'time', sec: 600 })
-  await click('#tabbar button.start')
+  await empezar()
   await click('.setgo')
   await shot(p + '-8-serie-por-tiempo')
 }
@@ -209,7 +214,7 @@ for (const [w, h] of [[320, 568], [393, 852]]) {
   await pantalla(w, h)
   for (const [vista, superserie] of [['list', false], ['compact', false], ['cards', true], ['compact', true]]) {
     await preparar('es', {}, { ajustes: { workoutView: vista }, superserie })
-    await click('#tabbar button.start')
+    await empezar()
     await shot(w + '-vista-' + vista + (superserie ? '-superserie' : ''), { png: w === 320 })
   }
 }
@@ -218,7 +223,7 @@ for (const [w, h] of [[320, 568], [393, 852]]) {
 for (const [w, h] of [[667, 375], [852, 393]]) for (const lang of ['es', 'de']) {
   await pantalla(w, h)
   await preparar(lang)
-  await click('#tabbar button.start')
+  await empezar()
   await click('.setrow .chk')
   const alto = Math.round(await run(`document.querySelector('#timer').getBoundingClientRect().height`))
   console.log('temporizador en ' + w + 'x' + h + ': ' + alto + ' px de alto')
