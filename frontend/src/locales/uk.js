@@ -169,6 +169,7 @@ export default {
   'Build a plan first': 'Спочатку створи план',
   'Duration (min)': 'Час (хв)',
   'Last time': 'Минулого разу',
+  'Last week': 'Минулого тижня',
   'Last time you hit all reps — try {0}': 'Минулого разу всі повторення виконано — спробуй {0}',
   'Weights bumped to {0}': 'Вагу піднято до {0}',
   'Remove set': 'Прибрати підхід',

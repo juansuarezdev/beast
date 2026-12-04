@@ -187,6 +187,7 @@ export default {
   'Build a plan first': 'Сначала создай план',
   'Duration (min)': 'Время (мин)',
   'Last time': 'В прошлый раз',
+  'Last week': 'На прошлой неделе',
   'Last time you hit all reps — try {0}': 'В прошлый раз все повторения сделаны — попробуй {0}',
   'Weights bumped to {0}': 'Веса подняты до {0}',
   'Remove set': 'Убрать подход',

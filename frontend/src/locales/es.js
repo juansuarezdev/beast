@@ -187,6 +187,7 @@ export default {
   'Build a plan first': 'Crea primero un plan',
   'Duration (min)': 'Duración (min)',
   'Last time': 'La última vez',
+  'Last week': 'Semana pasada',
   'Last time you hit all reps — try {0}': 'La última vez completaste todas las reps — prueba {0}',
   'Weights bumped to {0}': 'Pesos subidos a {0}',
   'Remove set': 'Quitar serie',
@@ -712,7 +713,7 @@ export default {
   'Discard the running workout': 'Descartar el entrenamiento en curso',
 
   // --- v1.2.2: timed sets, progression, estimated 1RM (#16 #17 #18) ---
-  'Top set': 'Mejor serie',
+  'Top set': 'Top set',
   'Est. 1RM': '1RM est.',
   'No sessions logged yet': 'Aún no hay sesiones registradas',
   '{0} session': '{0} sesión',

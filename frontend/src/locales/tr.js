@@ -187,6 +187,7 @@ export default {
   'Build a plan first': 'Önce bir plan oluştur',
   'Duration (min)': 'Süre (dk)',
   'Last time': 'Geçen sefer',
+  'Last week': 'Geçen hafta',
   'Last time you hit all reps — try {0}': 'Geçen sefer tüm tekrarları yaptın — {0} dene',
   'Weights bumped to {0}': 'Ağırlıklar {0} değerine çıkarıldı',
   'Remove set': 'Set kaldır',

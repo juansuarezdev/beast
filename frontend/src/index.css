@@ -1985,3 +1985,16 @@ body.resting .sessiondock{position:static}
   .btn:not(.sm):not(.xs){font-size:17px;letter-spacing:.01em}
   .tag{white-space:normal}
 }
+/* 320x568: the header and a long exercise name left no room for the sets */
+@media (max-width:360px) and (max-height:699px){
+  .whdr.stick .hdr{margin-bottom:6px;row-gap:2px}
+  .whdr .wtitle{font-size:17px}
+  .whdr .sub{font-size:12px;margin-top:0}
+  .wclock{font-size:24px}
+  .whdr.stick .wprog{margin-bottom:2px}
+  .wprog-l{padding-bottom:4px}
+  .excard,.exmini{padding:12px}
+  .extitle:not(.mini){font-size:19px}
+  .exnum{font-size:26px;min-width:16px}
+  .exhead{gap:8px}
+}

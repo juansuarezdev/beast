@@ -187,6 +187,7 @@ export default {
   'Build a plan first': '先创建一个计划',
   'Duration (min)': '时长（分钟）',
   'Last time': '上次',
+  'Last week': '上周',
   'Last time you hit all reps — try {0}': '上次完成了所有次数——试试 {0}',
   'Weights bumped to {0}': '重量已提升到 {0}',
   'Remove set': '减一组',

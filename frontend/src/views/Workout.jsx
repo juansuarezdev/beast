@@ -9,7 +9,8 @@ import { usesBar } from '../lib/bar.js'
 import { loadKindFor, baseWeightFor, inventoryFor, rowLoad, sameLoad, plateDelta, dropGrid } from '../lib/plates.js'
 import { compareSetTo, smartRestForSet } from '../lib/set-compare.js'
 import { nextSessionIds, lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, freestyleConfig, defaultConfig, setsDoneActive, setUnitsTotal, workUnitsTotal, workUnitsDone, supersetUnits, unitOf, setLabel, modeOf, isBw, isPerSide, repStep, EFFORT, effortOf, stepEffort, capEffort, cascadeWeight, insertWarmupRow, removeRowAt, pairAdjacent, unpairSuperset, cleanupSg, applyIntensifierPlan, pinnedNoteFor, exNoteFor, setsRepsOf } from '../lib/history.js'
-import { fmtNum, fmtPlate, exerciseNameText, fmtDate, todayISO, exCount, DAYN } from '../lib/format.js'
+import { fmtNum, fmtPlate, exerciseNameText, fmtDate, todayISO, exCount, DAYN, startOfWeek, weekStartOf } from '../lib/format.js'
+import { reveal } from '../lib/reveal.js'
 import { speedUnitOf, toSpeed, fromSpeed } from '../lib/speed.js'
 import { cardioKindFromName, distanceKmOf, distanceStep, distanceUnit, fromKm, paceText, toKm, withDistanceKm, withMinutes } from '../lib/cardio.js'
 import { repUnitOf } from '../lib/functional.js'
@@ -227,7 +228,10 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
   // An exercise logged before only in another mode (reps then, a hold today) has a last time but
   // no best set to hold today's rows against. The line stays and says so: gone, it took the
   // switch back to "Last time" with it, reachable then only from Settings or another card.
-  const refHead = ref ? `${refBest ? t('Best set') : t('Last time')} (${fmtDate(ref.d)}): ` : ''
+  // "Last week" only when it is true: that session sits in the calendar week before this one.
+  const weeksBack = ref && !refBest ? Math.round((startOfWeek(S.active.d, weekStartOf(S)) - startOfWeek(ref.d, weekStartOf(S))) / 6048e5) : 0
+  const refName = refBest ? t('Best set') : weeksBack === 1 ? t('Last week') : t('Last time')
+  const refHead = ref ? `${refName} (${fmtDate(ref.d)}): ` : ''
   const refSets = ref ? (refBest ? [ref.set] : ref.sets).map(s => setLabel(entry.id, s, ref.target, speedUnitOf(S))) : []
   const refText = ref ? refHead + refSets.join(', ') : refBest && last ? t('Best set: nothing logged this way yet') : null
   const refAction = refBest ? t('Show last time instead') : t('Show your best set instead')
@@ -239,7 +243,7 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
     {/* Each set on its own left-to-right island. In Arabic the first one followed the label's
         direction and read 8×60, while those after a Latin "RIR" read 60×8. A set that carries
         words of a right-to-left script keeps its own direction, still isolated (RTL_LETTER). */}
-    <span>{ref ? <><span className="kicker">{refBest ? t('Best set') : t('Last time')}</span>{/* the date is not on the card; the button's aria-label carries it */}<span hidden>{` (${fmtDate(ref.d)}): `}</span>{refSets.map((l, i) => <Fragment key={i}>{i ? ', ' : ''}<bdi dir={RTL_LETTER.test(l) ? 'auto' : 'ltr'}>{l}</bdi></Fragment>)}</> : refText}</span>
+    <span>{ref ? <><span className="kicker">{refName}</span>{/* the date is not on the card; the button's aria-label carries it */}<span hidden>{` (${fmtDate(ref.d)}): `}</span>{refSets.map((l, i) => <Fragment key={i}>{i ? ', ' : ''}<bdi dir={RTL_LETTER.test(l) ? 'auto' : 'ltr'}>{l}</bdi></Fragment>)}</> : refText}</span>
     <Icon name="shuffle" />
   </button> : null
   // A bodyweight set has no weight to type, so the column is not there (issue #32) — one
@@ -852,6 +856,19 @@ function ActiveWorkout() {
   // both would win over a scroll made right here. A frame asked for now runs after theirs.
   const listRef = useRef(null)
   const hdrRef = useRef(null)
+  // The rest panel takes the bottom of a short phone: bring the row you do next above it.
+  const resting = !!timer
+  useEffect(() => {
+    if (!resting) return
+    const frame = window.requestAnimationFrame(() => reveal(document.querySelector('.wl-unit.cur .setrow.now') || document.querySelector('.setrow.now')))
+    return () => window.cancelAnimationFrame(frame)
+  }, [resting])
+  // A field grows its -/+ when it takes focus; show all of it. Moving between its own buttons
+  // does not scroll, so none of them shifts under the pointer.
+  const showField = e => {
+    const field = e.target.closest?.('.stp')
+    if (field && !field.contains(e.relatedTarget)) window.requestAnimationFrame(() => reveal(field))
+  }
   useEffect(() => {
     const schedule = callback => window.requestAnimationFrame
       ? window.requestAnimationFrame(callback)
@@ -1412,7 +1429,7 @@ function ActiveWorkout() {
     }
   }, [])
 
-  return <div className="narrow">
+  return <div className="narrow" onFocus={showField}>
     {/* In list mode the whole session scrolls under the header, so the header (name, clock,
         set counter, discard/finish, progress) stays pinned — the one thing you want in view
         while you are somewhere in the middle of a long stack. Cards mode never scrolls far. */}

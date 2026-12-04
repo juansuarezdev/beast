@@ -187,6 +187,7 @@ export default {
   'Build a plan first': '먼저 계획 만들기',
   'Duration (min)': '시간 (분)',
   'Last time': '지난번',
+  'Last week': '지난주',
   'Last time you hit all reps — try {0}': '지난번에 모든 횟수를 채웠어요 — {0}에 도전해 보세요',
   'Weights bumped to {0}': '무게를 {0}(으)로 올렸어요',
   'Remove set': '세트 빼기',

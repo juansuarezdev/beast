@@ -187,6 +187,7 @@ export default {
   'Build a plan first': 'Najpierw utwórz plan',
   'Duration (min)': 'Czas (min)',
   'Last time': 'Ostatnio',
+  'Last week': 'W zeszłym tygodniu',
   'Last time you hit all reps — try {0}': 'Ostatnio zrobiłeś wszystkie powtórzenia — spróbuj {0}',
   'Weights bumped to {0}': 'Ciężary podniesione do {0}',
   'Remove set': 'Usuń serię',

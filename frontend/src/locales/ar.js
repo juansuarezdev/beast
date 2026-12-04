@@ -191,6 +191,7 @@ export default {
   'Build a plan first': 'أنشئ خطة أولًا',
   'Duration (min)': 'المدة (دقيقة)',
   'Last time': 'المرة السابقة',
+  'Last week': 'الأسبوع الماضي',
   'Last time you hit all reps — try {0}': 'في المرة السابقة حققت كل التكرارات — جرّب {0}',
   'Weights bumped to {0}': 'رُفعت الأوزان إلى {0}',
   'Remove set': 'إزالة المجموعة',

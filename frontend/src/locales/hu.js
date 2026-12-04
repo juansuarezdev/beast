@@ -186,6 +186,7 @@ export default {
   'Build a plan first': 'Előbb hozz létre egy tervet',
   'Duration (min)': 'Időtartam (perc)',
   'Last time': 'Legutóbb',
+  'Last week': 'Múlt héten',
   'Last time you hit all reps — try {0}': 'Legutóbb minden ismétlést teljesítettél — próbáld ki: {0}',
   'Weights bumped to {0}': 'Súly megemelve erre: {0}',
   'Remove set': 'Sorozat eltávolítása',

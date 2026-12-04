@@ -187,6 +187,7 @@ export default {
   'Build a plan first': 'पहले योजना बनाएँ',
   'Duration (min)': 'अवधि (मिनट)',
   'Last time': 'पिछली बार',
+  'Last week': 'पिछले सप्ताह',
   'Last time you hit all reps — try {0}': 'पिछली बार सारे रेप्स पूरे किए — {0} आज़माएँ',
   'Weights bumped to {0}': 'वज़न बढ़ाकर {0} किया',
   'Remove set': 'सेट हटाएँ',

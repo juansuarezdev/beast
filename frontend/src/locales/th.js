@@ -186,6 +186,7 @@ export default {
   'Build a plan first': 'สร้างแผนก่อน',
   'Duration (min)': 'ระยะเวลา (นาที)',
   'Last time': 'ครั้งก่อน',
+  'Last week': 'สัปดาห์ก่อน',
   'Last time you hit all reps — try {0}': 'ครั้งก่อนทำครบทุกครั้งแล้ว — ลอง {0}',
   'Weights bumped to {0}': 'เพิ่มน้ำหนักเป็น {0}',
   'Remove set': 'ลบเซ็ต',
