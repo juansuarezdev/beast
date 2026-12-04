@@ -713,7 +713,7 @@ export default {
   'Discard the running workout': 'Descartar el entrenamiento en curso',
 
   // --- v1.2.2: timed sets, progression, estimated 1RM (#16 #17 #18) ---
-  'Top set': 'Top set',
+  'Top set': 'Mejor serie',
   'Est. 1RM': '1RM est.',
   'No sessions logged yet': 'Aún no hay sesiones registradas',
   '{0} session': '{0} sesión',
@@ -732,7 +732,9 @@ export default {
   'Time': 'Tiempo',
   'Seconds': 'Segundos',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': 'Un temporizador corre mientras aguantas la serie. Deja el peso en 0 para isométricos con tu propio peso.',
-  'Done': 'Hecho',
+  'Done': 'Listo',
+  'phase.top': 'Top set',
+  'column.done': 'Hecho',
   'Start set': 'Iniciar serie',
   'Hold logged': 'Isométrico registrado',
   'Longest hold per workout': 'Isométrico más largo por entrenamiento',

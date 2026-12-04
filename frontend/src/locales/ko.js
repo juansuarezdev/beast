@@ -733,6 +733,8 @@ export default {
   'Seconds': '초',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': '세트를 버티는 동안 타이머가 작동합니다. 맨몸 버티기는 무게를 0으로 두세요.',
   'Done': '완료',
+  'phase.top': '최고 세트',
+  'column.done': '완료',
   'Start set': '세트 시작',
   'Hold logged': '버티기 기록됨',
   'Longest hold per workout': '운동별 최장 버티기',

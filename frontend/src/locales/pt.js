@@ -733,6 +733,8 @@ export default {
   'Seconds': 'Segundos',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': 'Um cronómetro corre enquanto aguentas a série. Deixa o peso a 0 para isometrias com o peso do corpo.',
   'Done': 'Concluído',
+  'phase.top': 'Melhor série',
+  'column.done': 'Concluído',
   'Start set': 'Iniciar série',
   'Hold logged': 'Isometria registada',
   'Longest hold per workout': 'Isometria mais longa por treino',

@@ -733,6 +733,8 @@ export default {
   'Seconds': '秒数',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': '保持这一组时会有计时器运行。徒手静力动作把重量留在 0。',
   'Done': '完成',
+  'phase.top': '最佳组',
+  'column.done': '完成',
   'Start set': '开始这一组',
   'Hold logged': '已记录静力时间',
   'Longest hold per workout': '每次训练的最长保持时间',

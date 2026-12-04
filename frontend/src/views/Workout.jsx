@@ -17,7 +17,7 @@ import { repUnitOf } from '../lib/functional.js'
 import { backoffRows, BACKOFF_PCT, BACKOFF_SETS } from '../lib/backoff.js'
 import { backoffOf, roleOf, topIndex, withBackoff } from '../lib/topset.js'
 import { beep, vibrate, unlock } from '../lib/sound.js'
-import { t, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
+import { t, tk, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { api, beacon } from '../lib/api.js'
 import { insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor } from '../lib/supersetFlow.js'
 import { startFlow, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, exitWorkoutEdit, workoutCompleteSheet, confirmSheet, exerciseNoteSheet, sessionNoteSheet, renameWorkoutSheet, swapActiveWorkoutExercise, barWeightSheet, menuSheet, effortPickerSheet, exerciseHistorySheet, addRoutineToSessionSheet } from '../sheets.jsx'
@@ -637,7 +637,7 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
     <div className="exsets">
       {/* the header carries the same eff3/timed sizing as the rows, or the labels drift off their
           columns; over L/R rows it also has to skip the side badge that sits in front of the weight cell */}
-      <div className={'sethead' + (col3 ? ' eff3' : '') + (timed ? ' timed' : '') + (perSide ? ' per-side' : '') + (wc.steppers ? '' : ' plain')}><span className="n-sp">{setWord().length <= 5 ? setWord() : '#'}</span><span className="w-sp">{col1 === loadCol && !bw ? S.unit : col1.hd}</span>{col2 && <span className="r-sp">{col2 === loadCol && !bw ? S.unit : col2.hd}</span>}{col3 && <span className="eff-sp">{col3.hd}</span>}{timed && <span className="ck-sp" />}<span className="ck-sp">{t('Done').length <= 5 ? t('Done') : <Icon name="check" />}</span></div>
+      <div className={'sethead' + (col3 ? ' eff3' : '') + (timed ? ' timed' : '') + (perSide ? ' per-side' : '') + (wc.steppers ? '' : ' plain')}><span className="n-sp">{setWord().length <= 5 ? setWord() : '#'}</span><span className="w-sp">{col1 === loadCol && !bw ? S.unit : col1.hd}</span>{col2 && <span className="r-sp">{col2 === loadCol && !bw ? S.unit : col2.hd}</span>}{col3 && <span className="eff-sp">{col3.hd}</span>}{timed && <span className="ck-sp" />}<span className="ck-sp">{tk('column.done', 'Done').length <= 5 ? tk('column.done', 'Done') : <Icon name="check" />}</span></div>
       {entry.sets.map((s, i) => {
         const warm = isWarmupRow(s)
         const warmBefore = i > 0 && isWarmupRow(entry.sets[i - 1])
@@ -649,7 +649,7 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
         const startsBackoff = role === 'backoff' && roleOf(cfg, entry.sets, i - 1) === 'top'
         return <div key={i}>
           {isFirstWarmup && <div className="setph">{t('Warm-up')}</div>}
-          {role === 'top' && <div className="setph">{t('Top set')}</div>}
+          {role === 'top' && <div className="setph">{tk('phase.top', 'Top set')}</div>}
           {startsBackoff && <div className="setph">{t('Back-off')}</div>}
           {/* a named phase brings its own rule */}
           {!warm && warmBefore && !role && <div className="setsep" />}

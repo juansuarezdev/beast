@@ -733,6 +733,8 @@ export default {
   'Seconds': 'सेकंड',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': 'सेट के दौरान टाइमर चलता है। बॉडीवेट होल्ड के लिए वज़न 0 रहने दें।',
   'Done': 'हो गया',
+  'phase.top': 'सर्वश्रेष्ठ सेट',
+  'column.done': 'हो गया',
   'Start set': 'सेट शुरू करें',
   'Hold logged': 'होल्ड दर्ज हुआ',
   'Longest hold per workout': 'प्रति वर्कआउट सबसे लंबा होल्ड',

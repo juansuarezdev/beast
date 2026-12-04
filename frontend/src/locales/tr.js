@@ -733,6 +733,8 @@ export default {
   'Seconds': 'Saniye',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': 'Seti tutarken bir sayaç işler. Vücut ağırlığıyla yapılan tutuşlarda ağırlığı 0 bırak.',
   'Done': 'Bitti',
+  'phase.top': 'En iyi set',
+  'column.done': 'Bitti',
   'Start set': 'Seti başlat',
   'Hold logged': 'Tutuş kaydedildi',
   'Longest hold per workout': 'Antrenman başına en uzun tutuş',

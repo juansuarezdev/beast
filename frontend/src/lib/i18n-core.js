@@ -74,6 +74,10 @@ export function t(s, ...args) {
   return v
 }
 
+// For a word whose English source is also a label with another meaning elsewhere: the pack is
+// looked up under a key of its own, with the English passed along for the fallback.
+export const tk = (key, english) => dict[key] || english
+
 // Instructions for an exercise in the current language (English steps as fallback).
 export const instrFor = ex => (instr && instr[ex.id]) || ex.st || []
 

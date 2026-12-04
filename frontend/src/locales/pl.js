@@ -733,6 +733,8 @@ export default {
   'Seconds': 'Sekundy',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': 'Podczas serii działa stoper. Zostaw ciężar na 0 przy izometrii z masą własną.',
   'Done': 'Gotowe',
+  'phase.top': 'Najlepsza seria',
+  'column.done': 'Gotowe',
   'Start set': 'Zacznij serię',
   'Hold logged': 'Zapisano izometrię',
   'Longest hold per workout': 'Najdłuższa izometria na trening',

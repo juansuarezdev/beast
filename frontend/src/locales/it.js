@@ -733,6 +733,8 @@ export default {
   'Seconds': 'Secondi',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': 'Un timer scorre mentre tieni la serie. Lascia il peso a 0 per le tenute a corpo libero.',
   'Done': 'Fatto',
+  'phase.top': 'Serie migliore',
+  'column.done': 'Fatto',
   'Start set': 'Avvia la serie',
   'Hold logged': 'Tenuta registrata',
   'Longest hold per workout': 'Tenuta più lunga per allenamento',

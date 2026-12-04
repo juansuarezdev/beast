@@ -707,6 +707,8 @@ export default {
   'Seconds': 'Másodperc',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': 'Egy időzítő fut, amíg tartod a sorozatot. Testsúlyos tartásnál hagyd 0-n a súlyt.',
   'Done': 'Kész',
+  'phase.top': 'Legjobb sorozat',
+  'column.done': 'Kész',
   'Start set': 'Sorozat indítása',
   'Hold logged': 'Tartás rögzítve',
   'Longest hold per workout': 'Leghosszabb tartás edzésenként',

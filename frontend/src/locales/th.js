@@ -707,6 +707,8 @@ export default {
   'Seconds': 'วินาที',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': 'ตัวจับเวลาจะทำงานขณะทำเซ็ตค้าง ปล่อยน้ำหนักไว้ที่ 0 สำหรับท่าค้างด้วยน้ำหนักตัว',
   'Done': 'เสร็จแล้ว',
+  'phase.top': 'เซ็ตที่หนักที่สุด',
+  'column.done': 'เสร็จแล้ว',
   'Start set': 'เริ่มเซ็ต',
   'Hold logged': 'บันทึกเวลาค้างแล้ว',
   'Longest hold per workout': 'เวลาค้างนานที่สุดต่อครั้ง',

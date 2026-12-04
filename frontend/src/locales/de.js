@@ -752,6 +752,8 @@ export default {
   'Seconds': 'Sekunden',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': 'Während des Satzes läuft ein Timer. Für Halteübungen ohne Zusatzgewicht das Gewicht auf 0 lassen.',
   'Done': 'Fertig',
+  'phase.top': 'Bester Satz',
+  'column.done': 'Fertig',
   'Start set': 'Satz starten',
   'Hold logged': 'Haltezeit gespeichert',
   'Longest hold per workout': 'Längste Haltezeit pro Training',

@@ -554,6 +554,8 @@ export default {
   'Seconds': 'Секунди',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': 'Поки триває підхід, іде таймер. Для утримань із власною вагою залиш вагу на 0.',
   'Done': 'Готово',
+  'phase.top': 'Найкращий підхід',
+  'column.done': 'Готово',
   'Start set': 'Почати підхід',
   'Hold logged': 'Утримання записано',
   'Longest hold per workout': 'Найдовше утримання за тренування',

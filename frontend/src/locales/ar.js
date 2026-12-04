@@ -586,6 +586,8 @@ export default {
   'Seconds': 'ثوانٍ',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': 'يعمل مؤقت أثناء تثبيتك للوضعية. اترك الوزن عند 0 لتمارين الثبات بوزن الجسم.',
   'Done': 'تم',
+  'phase.top': 'المجموعة الأثقل',
+  'column.done': 'تم',
   'Start set': 'بدء المجموعة',
   'Hold logged': 'تم تسجيل التثبيت',
   'Longest hold per workout': 'أطول تثبيت لكل تمرين',

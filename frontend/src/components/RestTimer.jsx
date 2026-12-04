@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { create } from 'zustand'
 import { useUI } from '../store/useUI.js'
 import { useStore } from '../store/useStore.js'
-import { t, exerciseNameFor } from '../lib/i18n.js'
+import { t, tk, exerciseNameFor } from '../lib/i18n.js'
 import { exOr } from '../lib/exercises.js'
 import { fmtNum } from '../lib/format.js'
 import { isSideSet, isWarmupRow } from '../lib/workout-model.js'
@@ -38,7 +38,7 @@ export default function RestTimer() {
   const role = next ? roleOf(cfg, entry.sets, setIdx) : null
   const nextName = !next ? ''
     : warm ? t('Warm-up') + ' ' + phaseNum
-    : role === 'top' ? t('Top set')
+    : role === 'top' ? tk('phase.top', 'Top set')
     : role === 'backoff' ? t('Back-off') + ' ' + entry.sets.slice(0, setIdx + 1).filter((x, i) => roleOf(cfg, entry.sets, i) === 'backoff').length
     : t('Set {0}', phaseNum)
   // A per-side row shows the numbers of the side still to do.
