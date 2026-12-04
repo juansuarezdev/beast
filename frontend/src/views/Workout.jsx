@@ -470,6 +470,8 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
       if (fresh && !fresh.done) onToggle(i)
     }
     const open = () => effortPickerSheet(col.eff, v, pickEffort)
+    // WebKit does not focus a tapped button, and the -/+ only show while the cell holds focus.
+    const openFocused = e => { e.currentTarget.focus?.(); open() }
     if (v == null) return (
       <button className="effcell is-empty" aria-label={col.hd} onClick={open}>{col.hd}</button>
     )
@@ -478,7 +480,7 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
       <div className={'stp effcell-stp' + (wc.steppers ? '' : ' plain')}
         style={color ? { color, borderColor: color, background: `color-mix(in srgb, ${color} 20%, var(--surface-2))` } : undefined}>
         {wc.steppers && <button {...keepFocus} aria-label={t('Decrease')} onClick={() => step(-1)}><Icon name="minus" /></button>}
-        <button className="val" aria-label={col.hd} onClick={open}>{fmtNum(v)}</button>
+        <button className="val" aria-label={col.hd} onClick={openFocused}>{fmtNum(v)}</button>
         {wc.steppers && <button {...keepFocus} aria-label={t('Increase')} onClick={() => step(1)}><Icon name="plus" /></button>}
       </div>
     )
@@ -513,13 +515,14 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
       const fresh = useStore.getState().S.active?.entries[entryIdx]?.sets[i]?.sides?.[side]
       if (nv != null && fresh && !fresh.done) onToggleSide(i, side)
     })
+    const openFocused = e => { e.currentTarget.focus?.(); open() }
     if (v == null) return <button className="effcell is-empty" aria-label={col.hd} onClick={open}>{col.hd}</button>
     const step = dir => setSide(i, side, col.f, stepEffort(col.eff, v, dir))
     return (
       <div className={'stp effcell-stp' + (wc.steppers ? '' : ' plain')}
         style={color ? { color, borderColor: color, background: `color-mix(in srgb, ${color} 20%, var(--surface-2))` } : undefined}>
         {wc.steppers && <button {...keepFocus} aria-label={t('Decrease')} onClick={() => step(-1)}><Icon name="minus" /></button>}
-        <button className="val" aria-label={col.hd} onClick={open}>{fmtNum(v)}</button>
+        <button className="val" aria-label={col.hd} onClick={openFocused}>{fmtNum(v)}</button>
         {wc.steppers && <button {...keepFocus} aria-label={t('Increase')} onClick={() => step(1)}><Icon name="plus" /></button>}
       </div>
     )
@@ -862,7 +865,8 @@ function ActiveWorkout() {
     })
     return () => cancel(frame)
     // With only the current card open, moving on to the next exercise brings it into view too.
-  }, [workoutView, expandAll ? null : cur])
+    // Keyed on the unit: moving between superset partners belongs to the row scroll above.
+  }, [workoutView, expandAll ? null : unit[0]])
 
   // Progress counts effective sets: warm-ups are not part of it.
   const total = workUnitsTotal(A.entries)
@@ -1546,8 +1550,10 @@ function ActiveWorkout() {
     </div>
     <div className="workout-end-spacer" />
     <div className="sessiondock">{(() => {
-      const exDone = A.entries.filter(e => e.sets.length && e.sets.every(s => s.done)).length
-      const allDone = A.entries.length > 0 && exDone === A.entries.length
+      // Same count as the header and the folded cards: a pending warm-up does not hold it back.
+      // A session of warm-ups only has no effective sets, so there every row counts.
+      const allDone = total > 0 ? done === total
+        : A.entries.length > 0 && A.entries.every(e => e.sets.length && e.sets.every(s => s.done))
       return <button className={allDone ? 'btn primary' : 'btn ghost dim'} onClick={finishWorkout}>
         {editing ? t('Save changes') : allDone ? t('Finish workout') : t('Finish early · {0}', done + '/' + total)}
       </button>

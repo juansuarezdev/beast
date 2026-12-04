@@ -1126,6 +1126,14 @@ describe('effort cell (colour-coded RIR/RPE quick picker)', () => {
     expect(effCells()).toHaveLength(1)
   })
 
+  it('focuses a logged rating when tapped, so its -/+ open where buttons take no focus', async () => {
+    await mountEffort([2])
+    const value = effCells()[0]
+    value.focus = vi.fn()
+    await act(async () => { value.dispatchEvent(new dom.Event('click', { bubbles: true })) })
+    expect(value.focus).toHaveBeenCalled()
+  })
+
   it('labels an unrated cell with the scale name, not a value or a colour', async () => {
     await mountEffort([null], 'rir')
     const cell = effCells()[0]
@@ -1295,6 +1303,20 @@ describe('superset actionable-set centring', () => {
     expect(mocks.scrollCalls).toEqual([
       { node: wrapper, options: { behavior: 'smooth', block: 'center' } },
     ])
+  })
+
+  it('leaves the row scroll alone when moving between superset partners', async () => {
+    await mount([
+      exercise('bench', [true, false], { sg: 'g1' }),
+      exercise('row', [false, false], { sg: 'g1' }),
+    ])
+    frames.splice(0).forEach(frame => frame())
+    mocks.scrollCalls.length = 0
+
+    await rerenderAt(1)
+    frames.splice(0).forEach(frame => frame())
+
+    expect(mocks.scrollCalls.map(call => call.options.block)).toEqual(['center'])
   })
 
   it('does not auto-scroll set rows for ordinary exercise navigation', async () => {
@@ -2132,6 +2154,13 @@ describe('stacked session screen', () => {
     expect(container.querySelectorAll('.wprog i.d')).toHaveLength(1)
     expect(container.querySelector('.wprog-l').textContent).toBe('1 of 2 sets')
     expect(container.querySelector('.sessiondock button').textContent).toBe('Finish early · 1/2')
+  })
+
+  it('offers to finish once every effective set is done, even with a warm-up pending', async () => {
+    const entry = exercise('0025', [true])
+    entry.sets.unshift({ w: 20, r: 10, done: false, phase: 'warmup' })
+    await mount([entry])
+    expect(container.querySelector('.sessiondock button').textContent).toBe('Finish workout')
   })
 
   it('hides the tab bar for as long as the session is open, with a back button in the header', async () => {

@@ -1946,3 +1946,23 @@ body.resting .sessiondock{position:static}
 #timer.rest .acts .setdone{flex:2}
 /* a phone on its side has no room for it; a short portrait one still shows it */
 @media (max-height:499px){#timer.rest .nextset{display:none}}
+/* long labels ("Überspringen") drop to a second line instead of leaving a narrow panel */
+#timer.rest .acts{flex-wrap:wrap}
+#timer.rest .acts .btn{flex:1 1 auto;padding-inline:8px}
+#timer.rest .acts .setdone{flex-grow:2}
+/* on desktop the next set takes its own line above the clock, not a squeeze beside it */
+@media (min-width:1000px){
+  #timer.rest{flex-wrap:wrap}
+  #timer.rest .nextset{order:-1;flex-basis:100%}
+  #timer.rest .head{flex:1 1 160px}
+}
+/* the set number opens the set menu: 44px tall, widened by the ::before without moving columns */
+.setrow>.n,.setrow-side>.n{height:44px}
+.setrow-side>.n::before{content:'';position:absolute;inset:0 -10px;z-index:1}
+/* a long routine name gets the whole row on a phone, under the buttons and the clock */
+@media (max-width:420px){
+  .whdr .hdr{flex-wrap:wrap;align-items:center;row-gap:6px}
+  .whdr .hdr>.whdr-t{order:1;flex:0 0 100%}
+  .whdr .hdr>.wclock{margin-inline-start:auto}
+  .whdr .hdr:not(:has(>.wclock))>.iconbtn:last-child{margin-inline-start:auto}
+}
