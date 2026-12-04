@@ -122,7 +122,7 @@ export const localTZ = () => { try { return Intl.DateTimeFormat().resolvedOption
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
 // What each accent is called, for a screen reader (Settings' swatches carry no text).
 export const ACCENT_NAMES = { lime: 'Green', sky: 'Blue', orange: 'Orange', violet: 'Purple', pink: 'Pink', red: 'Red', teal: 'Teal', gold: 'Yellow' }
-export const ACCENTS = { lime: '#30d158', sky: '#0a84ff', orange: '#ff9f0a', violet: '#bf5af2', pink: '#ff375f', red: '#ff453a', teal: '#40c8e0', gold: '#ffd60a' }
+export const ACCENTS = { lime: '#30d158', sky: '#0a84ff', orange: '#ff9f0a', violet: '#bf5af2', pink: '#ff375f', red: '#d2353b', teal: '#40c8e0', gold: '#ffd60a' }
 // Lime was the old default and is stored on every profile that never picked a colour. Green now
 // means "completed" only, so it resolves to red; the stored value is left as it is.
 export const effectiveAccent = key => (ACCENTS[key] && key !== 'lime' ? key : 'red')
