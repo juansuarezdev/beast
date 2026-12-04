@@ -234,7 +234,12 @@ for (const [w, h, lang] of [[320, 568, 'es'], [393, 852, 'es'], [1024, 768, 'es'
   await empezar()
   await shot(p + '-3-sesion-pendiente')
   // Un campo abierto enseña sus -/+ encima y debajo del valor.
-  await run(`document.querySelector('.setrow .stp.w input, .setrow .stp.w .val')?.focus()`); await sleep(400)
+  // Se enfoca el input (el span que lo envuelve no recibe el foco) y se exige ver los dos botones.
+  await run(`document.querySelector('.setrow .stp input')?.focus()`); await sleep(400)
+  if (!await run(`[...document.querySelectorAll('.setrow .stp:focus-within > button[data-pm]')].filter(b => b.checkVisibility()).length === 2`)) {
+    problemas++
+    console.log('MAL el campo abierto no muestra sus -/+', p)
+  }
   await shot(p + '-3-sesion-campo-abierto')
   await run('document.activeElement?.blur()'); await sleep(200)
   await click('.setrow .chk')
@@ -257,6 +262,22 @@ for (const [w, h, lang] of [[320, 568, 'es'], [393, 852, 'es'], [1024, 768, 'es'
   await empezar()
   await click('.setgo')
   await shot(p + '-8-serie-por-tiempo')
+}
+
+// Con historial y plan por fases: fila «semana pasada» y tabla con calentamiento, top set y back-off.
+const hace7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)
+const previo = { id: 'w-previo', d: hace7, entries: [{ id: 'cx-largo', sets: [
+  { w: 182.5, r: 8, rir: 1, done: true }, { w: 165, r: 10, rir: 2, done: true }, { w: 165, r: 9, rir: 1, done: true }] }] }
+for (const [w, h] of [[320, 568], [393, 852]]) {
+  await pantalla(w, h)
+  await preparar('es', { sets: 3, warmupSets: 2, backoff: { pct: 90, repsMin: 8, reps: 10 } },
+    { ajustes: { effort: 'rir', workouts: [previo] } })
+  await empezar()
+  if (!await run(`!!document.querySelector('.refline') && /back-off/i.test(document.querySelector('#app').innerText)`)) {
+    problemas++
+    console.log('MAL faltan la semana pasada o las fases', w)
+  }
+  await shot(w + '-9-semana-pasada-fases', { png: true })
 }
 
 // Vistas lista y compacta, y superserie.
