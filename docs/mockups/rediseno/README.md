@@ -7,14 +7,15 @@ Mock estático, con datos inventados. No toca el código de la app.
 Abrir `index.html`: muestra todas las pantallas. `index.html?s=sesion-descanso` muestra una
 sola a 393×852 (`&y=470` la desplaza).
 
-Capturas PNG (`01`–`08`): `sh capturar.sh` (usa el Chromium headless de Playwright). Hay que
+Capturas PNG (`01`–`08`, más `04b`): `sh capturar.sh` (usa el Chromium headless de Playwright). Hay que
 regenerarlas después de cambiar `index.html`.
 
 | Id | Pantalla |
 |---|---|
 | `inicio` | Entreno del día: semana, pestañas, cabecera, cifras y ejercicios |
 | `inicio-completado` | El mismo día terminado y la siguiente sesión |
-| `inicio-peso` | Peso corporal, objetivos, racha y check-in |
+| `inicio-peso` | Peso corporal |
+| `inicio-objetivos` | Objetivos y racha |
 | `sesion` | Calentamiento, top set y back-off, serie actual y pendientes |
 | `sesion-descanso` | Temporizador de descanso |
 | `sesion-listo` | Descanso terminado |
@@ -31,8 +32,8 @@ Rutinas, historial en detalle y selector de entreno quedan fuera.
 - **Verde solo para completado.** Las flechas ▲/▼ de comparación van en gris.
 - **Columnas kg, reps, RIR**, en el orden que ya usa Beast (la referencia pone reps primero).
 - **Pestañas Entreno / Peso / Objetivos:** sacan del scroll del entreno el resto de lo que hoy
-  hay en Inicio. La captura de «Peso» muestra además objetivos, racha y check-in; el reparto
-  exacto entre pestañas queda por decidir. Beast no tiene «Comida», así que no se inventa.
+  hay en Inicio. Entreno cierra con el check-in diario, Peso solo lleva el peso corporal y
+  Objetivos lleva objetivos y racha. Beast no tiene «Comida», así que no se inventa.
 - **Descanso en grande y abajo**, con la siguiente serie y su carga; al terminar, el botón
   principal marca la serie.
 - **Barra de progreso** con un tramo por serie efectiva (el calentamiento no cuenta).

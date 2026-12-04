@@ -60,6 +60,7 @@ h3{font-size:23px;line-height:1.05}
 .day.today{background:var(--red)}
 .day.today small,.day.today span{color:#fff}
 .day.today em{background:#fff}
+.day.today em.done{width:11px;height:11px;margin:-2px 0;background:var(--green);border:2px solid #fff}
 
 /* pestañas en píldora */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-radius:20px;padding:5px}
@@ -216,6 +217,7 @@ const home = `${status}<div class="scroll">${greeting}${week(false)}${seg('Entre
   ${mini(4,'Elevaciones laterales','3 × 12–15 · 10 kg')}
   ${mini(5,'Fondos en paralelas','3 × 8–12 · peso corporal')}
   ${mini(6,'Extensión de tríceps en polea','3 × 10–15 · 25 kg')}
+  <section class="card row"><div><h3>Check-in de hoy</h3><div class="sub">Sueño, energía y molestias</div></div>${icon('right')}</section>
 </div>${tabbar()}`;
 
 const homeDone = `${status}<div class="scroll">${greeting}${week(true)}${seg('Entreno')}${dayHead('<span class="tag ok">Completado</span>')}
@@ -229,15 +231,17 @@ const homeDone = `${status}<div class="scroll">${greeting}${week(true)}${seg('En
 
 const meter = (name, val, pct) => `<div style="margin-top:14px"><div class="row"><span style="font-size:14px">${name}</span><span class="sub num">${val}</span></div>
   <div class="meter"><i class="${pct>=100?'full':''}" style="width:${pct}%"></i></div></div>`;
-const homeMore = `${status}<div class="scroll">${greeting}${seg('Peso')}
+const homeWeight = `${status}<div class="scroll">${greeting}${seg('Peso')}
   <section class="card"><div class="row"><span class="kicker">Peso corporal</span><div style="display:flex;gap:7px"><button class="ghost" style="width:76px">Meta</button><button class="ghost" style="width:96px">${icon('plus')}Anotar</button></div></div>
     <div class="big num">78,4 <span style="font-size:22px;color:var(--dim)">kg</span></div><div class="sub num">▼ 0,6 kg en 30 días · meta 76,0</div>
     <svg class="chart" viewBox="0 0 320 90" preserveAspectRatio="none"><path d="M0 22L40 30L80 26L120 44L160 40L200 55L240 52L280 66L320 70"/></svg></section>
+</div>${tabbar()}`;
+
+const homeGoals = `${status}<div class="scroll">${greeting}${seg('Objetivos')}
   <section class="card"><div class="row"><span class="kicker">Objetivos</span><button class="ghost" style="width:92px">Editar</button></div>
     ${meter('Press de banca 100 kg','82,5 / 100',82)}${meter('Entrenos esta semana','2 / 4',50)}${meter('Dominadas seguidas','10 / 10',100)}</section>
   <section class="card"><div class="kicker">Racha</div><div class="stats" style="margin-top:10px">
     ${[['7','Semanas'],['2','Esta semana'],['84','Total']].map(([v,l]) => `<div class="stat" style="background:var(--raise)"><strong>${v}</strong><span>${l}</span></div>`).join('')}</div></section>
-  <section class="card row"><div><h3>Check-in de hoy</h3><div class="sub">Sueño, energía y molestias</div></div>${icon('right')}</section>
 </div>${tabbar()}`;
 
 /* ---------- sesión en curso ---------- */
@@ -290,12 +294,13 @@ const sessionSets = `${status}${sHead('48:03',17)}<div class="scroll">
     ${set('todo','D1',20,8,0,'','drop')}
     <div class="actions" style="grid-template-columns:1fr 1fr 1fr"><button class="ghost">${icon('plus')}Drop</button><button class="ghost">${icon('minus')}Serie</button><button class="ghost">${icon('plus')}Serie</button></div></section>
 </div>
-<div class="dock" style="padding-top:10px"><button class="cta">${icon('check')}Terminar entreno</button></div>`;
+<div class="dock" style="padding-top:10px"><button class="cta quiet">Terminar antes · 17/18</button></div>`;
 
 const SCREENS = [
   ['inicio','Inicio · entreno del día',home],
   ['inicio-completado','Inicio · día completado',homeDone],
-  ['inicio-peso','Inicio · peso, objetivos y racha',homeMore],
+  ['inicio-peso','Inicio · peso corporal',homeWeight],
+  ['inicio-objetivos','Inicio · objetivos y racha',homeGoals],
   ['sesion','Sesión · calentamiento y series pendientes',sessionStart],
   ['sesion-descanso','Sesión · descansando',sessionRest],
   ['sesion-listo','Sesión · descanso terminado',sessionReady],
