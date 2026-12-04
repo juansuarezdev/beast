@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { effectiveRoutineIds, daySessions, nextSessionIds, nextTrainingDay, streakWeeks, lastBW, setsDoneActive, setUnitsTotal } from '../lib/history.js'
+import { effectiveRoutineIds, daySessions, nextSessionIds, nextTrainingDay, streakWeeks, lastBW, setsDoneActive, workUnitsTotal } from '../lib/history.js'
 import { buildSessionEntries } from '../lib/session-start.js'
 import { clockOfMinutes, goalsProgress } from '../lib/goals.js'
 import { EXIDX } from '../lib/exercises.js'
@@ -77,7 +77,7 @@ export default function Home() {
   // The day's exercises, listed under the week card while there is still a session to start.
   // Sets are counted from the rows a session would open (warm-ups, both sides), as its header does.
   const plan = !S.active && !doneToday ? todayRoutines.flatMap(r => buildSessionEntries(S, r)
-    .map(e => ({ id: e.id, n: setUnitsTotal([e]) }))) : []
+    .map(e => ({ id: e.id, n: workUnitsTotal([e]) }))) : []
 
   return <div className="narrow">
     <div className="hdr">

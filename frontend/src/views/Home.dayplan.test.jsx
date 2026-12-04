@@ -46,9 +46,9 @@ describe("Home — the day's plan", () => {
     expect(plan().querySelectorAll('.dayex')).toHaveLength(2)
   })
 
-  it('counts warm-ups and both sides, like the session header', () => {
+  it('counts both sides but not warm-ups, like the session header', () => {
     mount({ routines: [{ ...routines[0], ex: [{ id: '0025', sets: 3, warmupSets: 2 }, { id: '0047', sets: 2, side: true, mode: 'reps' }] }] })
-    expect([...plan().querySelectorAll('.daystats strong')].map(e => e.textContent)).toEqual(['2', '9'])
+    expect([...plan().querySelectorAll('.daystats strong')].map(e => e.textContent)).toEqual(['2', '7'])
   })
 
   it('only starts the workout from the button, not from an exercise card', () => {

@@ -682,6 +682,10 @@ export const setUnits = s => (isSideSet(s) ? 2 : 1)
 export const doneUnits = s => (isSideSet(s) ? (s.sides.L.done ? 1 : 0) + (s.sides.R.done ? 1 : 0) : (s.done ? 1 : 0))
 // Total completion-units across a session's rows (both sides of every unilateral set counted).
 export const setUnitsTotal = entries => (entries || []).reduce((n, e) => n + (e.sets || []).reduce((m, s) => m + setUnits(s), 0), 0)
+// The same two counts over effective sets only (no warm-ups): what the session's progress shows.
+const workRows = entries => (entries || []).flatMap(e => (e.sets || []).filter(s => !isWarmupRow(s)))
+export const workUnitsTotal = entries => workRows(entries).reduce((n, s) => n + setUnits(s), 0)
+export const workUnitsDone = entries => workRows(entries).reduce((n, s) => n + doneUnits(s), 0)
 
 export function setsDone(w) {
   let n = 0
