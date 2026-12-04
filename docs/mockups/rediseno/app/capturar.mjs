@@ -60,7 +60,9 @@ function revisar() {
     if (!r.width || !e.textContent.trim() || !visible(e)) continue
     const clipX = s.overflowX !== 'visible' && s.overflowX !== 'auto' && e.scrollWidth > e.clientWidth + 1
     const clipY = (s.overflowY === 'hidden' || s.overflowY === 'clip') && e.scrollHeight > e.clientHeight + 1
-    if (r.right > innerWidth + 1 || r.left < -1) bad.push('fuera: ' + nombre(e))
+    // Chips y meses del mapa de actividad van en tiras que se desplazan a lo ancho a propósito:
+    // lo que queda fuera de la vista ahí no es un fallo.
+    if ((r.right > innerWidth + 1 || r.left < -1) && !e.parentElement.closest('.chips, .chips-row, .hm-wrap')) bad.push('fuera: ' + nombre(e))
     if (clipX || clipY) bad.push('cortado: ' + nombre(e))
   }
   // El valor de un campo no es textContent: se mide aparte.
@@ -142,6 +144,9 @@ const excepciones = new Set()
 // La captura se hace antes de medir las áreas táctiles, que desplazan la página.
 const shot = async (name, { medir = true, png = guardar } = {}) => {
   const bad = await run(`(${revisar})()`)
+  // Si algo ensancha la página, en móvil crece innerWidth y las medidas dejan de valer.
+  const anchoReal = await run('innerWidth')
+  if (anchoReal > ancho) bad.push('la página es más ancha que la pantalla: ' + anchoReal + ' px en ' + ancho)
   if (png) {
     const { data } = await send('Page.captureScreenshot', { format: 'png' })
     writeFileSync(join(OUT, name + '.png'), Buffer.from(data, 'base64'))
@@ -218,8 +223,9 @@ const preparar = async (lang, primero = {}, { ajustes = {}, superserie = false }
   })()`)
   await load()
 }
+let ancho
 const pantalla = (width, height) => send('Emulation.setDeviceMetricsOverride',
-  { width, height, deviceScaleFactor: width < 1000 ? 2 : 1, mobile: width < 1000 })
+  { width: (ancho = width), height, deviceScaleFactor: width < 1000 ? 2 : 1, mobile: width < 1000 })
 
 await send('Page.enable')
 for (const [w, h, lang] of [[320, 568, 'es'], [393, 852, 'es'], [1024, 768, 'es'], [320, 568, 'de'], [1024, 768, 'de']]) {
