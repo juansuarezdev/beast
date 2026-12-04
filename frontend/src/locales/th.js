@@ -1364,6 +1364,7 @@ export default {
   'Don’t count for progression': 'ไม่นับรวมในการเพิ่มระดับ',
   'This exercise, this session only': 'เฉพาะท่านี้ และเฉพาะรอบนี้เท่านั้น',
   'Not counted for progression': 'ไม่ถูกนับรวมในการเพิ่มระดับ',
+  'Set': 'เซ็ต',
   'Set {0}': 'เซ็ต {0}',
   'Drop set': 'ดรอปเซ็ต',
   'Rest-pause burst': 'เรสต์พอส',

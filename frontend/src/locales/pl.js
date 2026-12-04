@@ -1353,6 +1353,7 @@ export default {
   'Don’t count for progression': 'Nie wliczaj do progresji',
   'This exercise, this session only': 'Tylko to ćwiczenie, tylko w tej sesji',
   'Not counted for progression': 'Nie wlicza się do progresji',
+  'Set': 'Seria',
   'Set {0}': 'Seria {0}',
   'Drop set': 'Drop set',
   'Rest-pause burst': 'Seria rest-pause',

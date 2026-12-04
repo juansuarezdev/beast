@@ -1199,6 +1199,7 @@ export default {
   "Add note": "Додати нотатку",
   "Edit note": "Змінити нотатку",
   "Progression settings": "Налаштування прогресії",
+  "Set": "Підхід",
   "Set {0}": "Підхід {0}",
   "Drop set": "Дроп-сет",
   "Rest-pause burst": "Серія рест-паузи",

@@ -1353,6 +1353,7 @@ export default {
   'Don’t count for progression': '不计入进阶',
   'This exercise, this session only': '仅限此动作，仅限本次训练',
   'Not counted for progression': '未计入进阶',
+  'Set': '组',
   'Set {0}': '第 {0} 组',
   'Drop set': '递减组',
   'Rest-pause burst': '休息暂停组',

@@ -1353,6 +1353,7 @@ export default {
   'Don’t count for progression': 'प्रोग्रेशन में न गिनें',
   'This exercise, this session only': 'सिर्फ़ यह व्यायाम, सिर्फ़ इस सत्र में',
   'Not counted for progression': 'प्रोग्रेशन में नहीं गिना जाएगा',
+  'Set': 'सेट',
   'Set {0}': 'सेट {0}',
   'Drop set': 'ड्रॉप सेट',
   'Rest-pause burst': 'रेस्ट-पॉज़ बर्स्ट',

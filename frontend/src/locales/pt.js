@@ -1353,6 +1353,7 @@ export default {
   'Don’t count for progression': 'Não contar para a progressão',
   'This exercise, this session only': 'Só este exercício, só nesta sessão',
   'Not counted for progression': 'Não conta para a progressão',
+  'Set': 'Série',
   'Set {0}': 'Série {0}',
   'Drop set': 'Drop set',
   'Rest-pause burst': 'Rajada rest-pause',

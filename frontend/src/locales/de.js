@@ -1373,6 +1373,7 @@ export default {
   'Don’t count for progression': 'Nicht für die Progression zählen',
   'This exercise, this session only': 'Nur diese Übung, nur in dieser Einheit',
   'Not counted for progression': 'Zählt nicht für die Progression',
+  'Set': 'Satz',
   'Set {0}': 'Satz {0}',
   'Drop set': 'Drop-Satz',
   'Rest-pause burst': 'Rest-Pause-Burst',

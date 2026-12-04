@@ -1356,6 +1356,7 @@ export default {
   'Don’t count for progression': 'Ne számítson bele a progresszióba',
   'This exercise, this session only': 'Csak ez a gyakorlat, csak ezen az edzésen',
   'Not counted for progression': 'Nem számít bele a progresszióba',
+  'Set': 'Sorozat',
   'Set {0}': '{0}. sorozat',
   'Drop set': 'Drop szett',
   'Rest-pause burst': 'Rest-pause sorozat',

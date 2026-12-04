@@ -1353,6 +1353,7 @@ export default {
   'Don’t count for progression': 'Не учитывать в прогрессии',
   'This exercise, this session only': 'Только это упражнение и только в этой тренировке',
   'Not counted for progression': 'Не учитывается в прогрессии',
+  'Set': 'Подход',
   'Set {0}': 'Подход {0}',
   'Drop set': 'Дроп-сет',
   'Rest-pause burst': 'Отдых-пауза',

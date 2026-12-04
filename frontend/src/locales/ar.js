@@ -1247,6 +1247,7 @@ export default {
   'Add note': 'إضافة ملاحظة',
   'Edit note': 'تعديل الملاحظة',
   'Progression settings': 'إعدادات التقدم',
+  'Set': 'مجموعة',
   'Set {0}': 'المجموعة {0}',
   'Drop set': 'دروب سِت',
   'Rest-pause burst': 'دفعة ريست بوز',

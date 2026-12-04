@@ -1353,6 +1353,7 @@ export default {
   'Don’t count for progression': '점진적 증가에 반영하지 않기',
   'This exercise, this session only': '이 운동만, 이번 세션에만',
   'Not counted for progression': '점진적 증가에 반영되지 않음',
+  'Set': '세트',
   'Set {0}': '{0}세트',
   'Drop set': '드롭 세트',
   'Rest-pause burst': '레스트 포즈',

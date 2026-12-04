@@ -1353,6 +1353,7 @@ export default {
   'Don’t count for progression': 'İlerlemeye sayma',
   'This exercise, this session only': 'Yalnızca bu egzersiz, yalnızca bu seansta',
   'Not counted for progression': 'İlerlemeye sayılmaz',
+  'Set': 'Set',
   'Set {0}': 'Set {0}',
   'Drop set': 'Drop set',
   'Rest-pause burst': 'Rest-pause patlaması',
