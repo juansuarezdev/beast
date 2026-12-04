@@ -140,6 +140,7 @@ export default {
   'Tap a trained day for details · tap any other day to plan a session': 'แตะวันที่ออกกำลังกายแล้วเพื่อดูรายละเอียด · แตะวันอื่นเพื่อวางแผน',
   // --- workout lifecycle ---
   '{0} sets': '{0} เซ็ต',
+  '{0} of {1} sets': '{0} จาก {1} เซ็ต',
   'no sets': 'ไม่มีเซ็ต',
   'Delete workout?': 'ลบการออกกำลังกายนี้?',
   'This removes it from your history for good.': 'จะลบออกจากประวัติอย่างถาวร',

@@ -141,6 +141,7 @@ export default {
   'Rescheduled': '변경됨',
   'Tap a trained day for details · tap any other day to plan a session': '운동한 날을 탭하면 상세 정보 · 다른 날을 탭하면 계획 설정',
   '{0} sets': '{0}세트',
+  '{0} of {1} sets': '{1}세트 중 {0}세트',
   'no sets': '세트 없음',
   'Delete workout?': '운동을 삭제할까요?',
   'This removes it from your history for good.': '기록에서 영구히 삭제됩니다.',

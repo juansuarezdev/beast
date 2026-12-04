@@ -2106,13 +2106,31 @@ describe('stacked session screen', () => {
     expect(useRestActions.getState().setDone).toBeNull()
   })
 
+  it('counts a folded card like the header: no warm-ups, one per side', async () => {
+    const side = done => ({ w: 20, r: 8, done })
+    const unilateral = exercise('0031', [])
+    unilateral.sets = [
+      { w: 10, r: 10, done: false, phase: 'warmup' },
+      { w: 20, r: 8, done: false, sides: { L: side(true), R: side(false) } },
+    ]
+    await mount([exercise('0025', [false]), unilateral])
+    expect(container.querySelector('.exmini .exsub').textContent).toBe('1 of 2 sets')
+  })
+
+  it('shows what was logged on a finished folded card', async () => {
+    const finished = exercise('0031', [true, true])
+    finished.sets.unshift({ w: 20, r: 10, done: false, phase: 'warmup' })
+    await mount([exercise('0025', [false]), finished])
+    expect(container.querySelector('.exmini.done .exsub').textContent).toBe('60 × 5, 5')
+  })
+
   it('counts effective sets in the progress bar and the dock, not warm-ups', async () => {
     const entry = exercise('0025', [true, false])
     entry.sets.unshift({ w: 20, r: 10, done: true, phase: 'warmup' })
     await mount([entry])
     expect(container.querySelectorAll('.wprog i')).toHaveLength(2)
     expect(container.querySelectorAll('.wprog i.d')).toHaveLength(1)
-    expect(container.querySelector('.wprog-l').textContent).toBe('1/2 sets')
+    expect(container.querySelector('.wprog-l').textContent).toBe('1 of 2 sets')
     expect(container.querySelector('.sessiondock button').textContent).toBe('Finish early · 1/2')
   })
 

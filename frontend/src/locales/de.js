@@ -148,6 +148,7 @@ export default {
   'Tap a trained day for details · tap any other day to plan a session': 'Tippe auf einen trainierten Tag für Details · tippe auf jeden anderen Tag, um zu planen',
   // --- workout lifecycle ---
   '{0} sets': '{0} Sätze',
+  '{0} of {1} sets': '{0} von {1} Sätzen',
   'no sets': 'keine Sätze',
   'Delete workout?': 'Training löschen?',
   'This removes it from your history for good.': 'Das entfernt es endgültig aus deinem Verlauf.',

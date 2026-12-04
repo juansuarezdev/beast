@@ -141,6 +141,7 @@ export default {
   'Rescheduled': '已改期',
   'Tap a trained day for details · tap any other day to plan a session': '点按已训练的日期查看详情 · 点按其他日期安排训练',
   '{0} sets': '{0} 组',
+  '{0} of {1} sets': '{0}/{1} 组',
   'no sets': '无组数',
   'Delete workout?': '删除训练？',
   'This removes it from your history for good.': '它将从历史中永久删除。',

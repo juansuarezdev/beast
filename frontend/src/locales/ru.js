@@ -141,6 +141,7 @@ export default {
   'Rescheduled': 'Перенесено',
   'Tap a trained day for details · tap any other day to plan a session': 'Нажми на день с тренировкой — детали · на любой другой — планирование',
   '{0} sets': 'подходов: {0}',
+  '{0} of {1} sets': '{0} из {1} подходов',
   'no sets': 'нет подходов',
   'Delete workout?': 'Удалить тренировку?',
   'This removes it from your history for good.': 'Она будет навсегда удалена из истории.',

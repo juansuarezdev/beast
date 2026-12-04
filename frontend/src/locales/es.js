@@ -141,6 +141,7 @@ export default {
   'Rescheduled': 'Reprogramado',
   'Tap a trained day for details · tap any other day to plan a session': 'Toca un día entrenado para ver detalles · toca cualquier otro día para planificar',
   '{0} sets': '{0} series',
+  '{0} of {1} sets': '{0} de {1} series',
   'no sets': 'sin series',
   'Delete workout?': '¿Eliminar entrenamiento?',
   'This removes it from your history for good.': 'Se elimina de tu historial para siempre.',

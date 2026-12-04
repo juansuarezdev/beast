@@ -141,6 +141,7 @@ export default {
   'Rescheduled': 'Ertelendi',
   'Tap a trained day for details · tap any other day to plan a session': 'Antrenman yapılan güne dokun: detaylar · başka bir güne dokun: planla',
   '{0} sets': '{0} set',
+  '{0} of {1} sets': '{0}/{1} set',
   'no sets': 'set yok',
   'Delete workout?': 'Antrenman silinsin mi?',
   'This removes it from your history for good.': 'Geçmişinden kalıcı olarak kaldırılır.',

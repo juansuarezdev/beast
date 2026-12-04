@@ -148,6 +148,7 @@ export default {
   'Rescheduled': 'أُعيدت جدولته',
   'Tap a trained day for details · tap any other day to plan a session': 'اضغط على يوم تدرّبت فيه للتفاصيل · اضغط على أي يوم آخر لجدولة جلسة',
   '{0} sets': '{0} مجموعات',
+  '{0} of {1} sets': '{0} من {1} مجموعات',
   'no sets': 'بدون مجموعات',
   'Delete workout?': 'حذف التمرين؟',
   'This removes it from your history for good.': 'سيزيله هذا من سجلك نهائيًا.',

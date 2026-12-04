@@ -140,6 +140,7 @@ export default {
   'Tap a trained day for details · tap any other day to plan a session': 'Koppints egy edzett napra a részletekért · koppints bármely másik napra egy edzés tervezéséhez',
   // --- workout lifecycle ---
   '{0} sets': '{0} sorozat',
+  '{0} of {1} sets': '{0} / {1} sorozat',
   'no sets': 'nincs sorozat',
   'Delete workout?': 'Törlöd az edzést?',
   'This removes it from your history for good.': 'Ez véglegesen eltávolítja az előzményeidből.',
