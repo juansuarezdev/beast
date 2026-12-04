@@ -2,8 +2,9 @@
 //   1) cd frontend && VITE_DEMO=1 npx vite --port 5199 --strictPort
 //   2) node docs/mockups/rediseno/app/capturar.mjs      (CHROME=ruta para otro navegador)
 // Falla (código 1) si algo se sale a lo ancho, corta su texto, se solapa con otro texto, parte
-// una palabra o una cifra con su unidad, o si en Inicio o en la sesión un control tiene un área
-// táctil menor de 44x44 px (salvo las excepciones de `tactil`, que se listan al final).
+// una palabra o una cifra con su unidad (también el valor de un campo y el aviso flotante), si no
+// llega al resumen final, o si en Inicio o en la sesión un control tiene un área táctil menor de
+// 44x44 px (salvo la excepción de ancho a 320 px de `tactil`, que se lista al final).
 // En alemán y en las pantallas secundarias solo comprueba; los PNG son en español.
 import { spawn } from 'node:child_process'
 import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
@@ -54,13 +55,22 @@ function revisar() {
   const bad = []
   const nombre = (e, txt) => e.tagName + '.' + e.className + ' «' + (txt ?? e.textContent).trim().slice(0, 40) + '»'
   const visible = e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })
-  for (const e of document.querySelectorAll('#app *, #timer, #timer *, #tabbar *')) {
+  for (const e of document.querySelectorAll('#app *, #timer, #timer *, #tabbar *, #toast, #modal-root *')) {
     const r = e.getBoundingClientRect(), s = getComputedStyle(e)
     if (!r.width || !e.textContent.trim() || !visible(e)) continue
     const clipX = s.overflowX !== 'visible' && s.overflowX !== 'auto' && e.scrollWidth > e.clientWidth + 1
     const clipY = (s.overflowY === 'hidden' || s.overflowY === 'clip') && e.scrollHeight > e.clientHeight + 1
     if (r.right > innerWidth + 1 || r.left < -1) bad.push('fuera: ' + nombre(e))
     if (clipX || clipY) bad.push('cortado: ' + nombre(e))
+  }
+  // El valor de un campo no es textContent: se mide aparte.
+  const ctx = document.createElement('canvas').getContext('2d')
+  for (const e of document.querySelectorAll('#app input, #modal-root input')) {
+    if (!e.value || /checkbox|radio|range|file|color/.test(e.type) || !visible(e) || !e.getBoundingClientRect().width) continue
+    const s = getComputedStyle(e)
+    ctx.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily
+    const hueco = e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)
+    if (e.scrollWidth > e.clientWidth + 1 || ctx.measureText(e.value).width > hueco + 0.5) bad.push('cortado: ' + nombre(e, e.value))
   }
   const textos = []
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -71,8 +81,8 @@ function revisar() {
   }
   for (let n; (n = walker.nextNode());) {
     const el = n.parentElement
-    if (!el.closest('#app, #timer, #tabbar') || !n.data.trim() || !visible(el)) continue
-    const layer = el.closest('#timer, #tabbar, .whdr')?.className ?? 'app'
+    if (!el.closest('#app, #timer, #tabbar, #toast, #modal-root') || !n.data.trim() || !visible(el)) continue
+    const layer = el.closest('#timer, #tabbar, .whdr, #toast, #modal-root .center, #modal-root .sheet') ?? 'app'
     for (const r of rects(n, 0, n.length)) textos.push({ r, n, el, layer })
     // Una cifra con su unidad, o una palabra, que ocupa dos líneas.
     for (const m of n.data.matchAll(/\d+(?:[.,]\d+)?\s(?:kg|lb|s)(?![a-z])|[^\s\-/·—]+/g)) {
@@ -86,16 +96,17 @@ function revisar() {
     const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top)
     if (w > 1 && h > 2) bad.push('solape: ' + nombre(a.el, a.n.data) + ' / ' + nombre(b.el, b.n.data))
   }))
-  const timer = document.querySelector('#timer')?.getBoundingClientRect()
-  const tabbar = document.querySelector('#tabbar')?.getBoundingClientRect()
-  if (timer && tabbar && timer.bottom > tabbar.top + 1 && timer.top < tabbar.bottom - 1
-    && timer.right > tabbar.left && timer.left < tabbar.right) bad.push('solape: temporizador / barra inferior')
+  const flotante = sel => { const e = document.querySelector(sel); return e && visible(e) ? e.getBoundingClientRect() : null }
+  for (const [a, b] of [['#timer', '#tabbar'], ['#toast', '#timer'], ['#toast', '#tabbar']]) {
+    const x = flotante(a), y = flotante(b)
+    if (x && y && x.bottom > y.top + 1 && x.top < y.bottom - 1 && x.right > y.left && x.left < y.right) bad.push('solape: ' + a + ' / ' + b)
+  }
   return bad
 }
 
 // El área táctil se mide tocando: el centro y los puntos a 21,5 px a cada lado, arriba y abajo
 // tienen que caer en el control (así cuentan las ampliaciones ::before y lo que tape un vecino).
-// Excepciones, solo de ancho: en 320 px no caben en la fila sin cambiar las columnas.
+// Excepciones, solo de ancho y solo a 320 px: no caben en la fila sin cambiar las columnas.
 function tactil() {
   const bad = new Set(), excepciones = new Set()
   const y0 = scrollY
@@ -115,7 +126,8 @@ function tactil() {
     capas.forEach(c => { c.style.visibility = '' })
     if (!centro) continue // tapado por otra cosa
     const quien = e.tagName + '.' + (e.getAttribute('class') || '') + ' «' + (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30) + '»'
-    const soloAncho = e.closest('.stp, .effcell, .effcell-stp') ? 'steppers y campos de la fila'
+    const soloAncho = innerWidth > 320 ? null
+      : e.closest('.stp, .effcell, .effcell-stp') ? 'steppers y campos de la fila'
       : e.matches('.wday') ? 'días de la tira semanal' : null
     if (!alto || (!ancho && !soloAncho)) bad.add('menos de 44 px (' + (alto ? 'ancho' : 'alto') + '): ' + quien + ' ' + Math.round(r.width) + 'x' + Math.round(r.height))
     else if (!ancho) excepciones.add(soloAncho + ': ' + Math.round(r.width) + ' px')
@@ -148,6 +160,37 @@ const empezar = async () => {
   await click('#tabbar button.start')
   await run(`(() => { [...document.querySelectorAll('button')].find(b => /sin pesar|without weigh|ohne|без взвеш/i.test(b.textContent))?.click() })()`)
   await sleep(900)
+}
+// Completa el entreno: marca las series, guarda los pesos que pida cada ejercicio, pasa al
+// siguiente, captura «entreno completo», lo termina y captura el resumen.
+const terminar = async p => {
+  let completo = false
+  for (let i = 0; i < 200; i++) {
+    const paso = await run(`(() => {
+      const modal = [...document.querySelectorAll('#modal-root .center, #modal-root .sheet')].pop()
+      if (modal) return modal.querySelector('.tiles') ? 'resumen' : modal.matches('.center') ? 'completo' : 'hoja'
+      const serie = document.querySelector('.setrow:not(.done) .chk')
+      const sig = [...document.querySelectorAll('#app button')].find(b => /^(Siguiente|Weiter)$/.test(b.textContent.trim()) && !b.disabled)
+      const e = serie || sig
+      e?.click()
+      return e ? 'sigue' : 'atascado'
+    })()`)
+    if (paso === 'atascado') break
+    if (paso === 'resumen') {
+      await sleep(700)
+      await shot(p + '-6-final', { medir: false })
+      return
+    }
+    if (paso === 'completo' && !completo) {
+      completo = true
+      await sleep(700)
+      await shot(p + '-6-entreno-completo', { medir: false })
+    }
+    if (paso !== 'sigue') await click('#modal-root .btn.primary')
+    else await sleep(400)
+  }
+  problemas++
+  console.log('MAL no se llega al resumen final', p)
 }
 const load = async () => { await send('Page.navigate', { url: URL_APP }); await sleep(3000) }
 
@@ -192,16 +235,13 @@ for (const [w, h, lang] of [[320, 568, 'es'], [393, 852, 'es'], [1024, 768, 'es'
   await shot(p + '-3-sesion-pendiente')
   await click('.setrow .chk')
   await shot(p + '-4-descanso')
+  // Un aviso largo con el panel de descanso visible (se pinta a mano y se retira).
+  await run(`(() => { const t = document.querySelector('#toast'); t.textContent = 'Sigue entrenando: toca «+ Añadir ejercicio» más abajo'; t.classList.add('show') })()`); await sleep(500)
+  await shot(p + '-4-descanso-aviso', { medir: false })
+  await run(`(() => { const t = document.querySelector('#toast'); t.textContent = ''; t.classList.remove('show') })()`)
   await run('(() => { const now = Date.now; Date.now = () => now() + 900000 })()'); await sleep(2000)
   await shot(p + '-5-descanso-terminado')
-  // Completa lo que quede, ejercicio a ejercicio, hasta la pantalla final.
-  for (let i = 0; i < 60; i++) {
-    const more = await run(`(() => { const c = document.querySelector('.setrow:not(.done) .chk'); c?.click(); return !!c })()`)
-    if (!more) break
-    await sleep(300)
-  }
-  await run('scrollTo(0, document.body.scrollHeight)'); await sleep(700)
-  await shot(p + '-6-final')
+  await terminar(p)
 
   await preparar(lang, { mode: 'reps', side: true, reps: 16 })
   await empezar()
