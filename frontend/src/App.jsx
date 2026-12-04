@@ -206,7 +206,7 @@ function Shell() {
           including on the sign-in screen, when the server has just ended the session. */}
       <SyncBanner />
       {/* The chat owns the bottom of the screen: its composer sits where the tabs would be. */}
-      {loc.pathname !== '/coach' && <TabBar onStart={startFlow} />}
+      {loc.pathname !== '/coach' && !(loc.pathname === '/workout' && S.active) && <TabBar onStart={startFlow} />}
       <RestTimer />
       <Modals />
       <Toast />

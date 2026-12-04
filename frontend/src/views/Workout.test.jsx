@@ -164,13 +164,20 @@ async function toggleSet(index) {
 }
 
 async function pressNext() {
-  const button = [...container.querySelectorAll('button')]
-    .find(button => button.textContent.trim() === 'Next')
+  const units = [...container.querySelectorAll('.wl-unit')]
+  const button = units[units.findIndex(u => u.classList.contains('cur')) + 1]?.querySelector('.exmini')
   expect(button).toBeTruthy()
   await act(async () => { button.dispatchEvent(new dom.Event('click', { bubbles: true })) })
 }
 
+async function openProgression() {
+  for (const line of container.querySelectorAll('button.exsub[aria-expanded="false"]')) {
+    await act(async () => { line.dispatchEvent(new dom.Event('click', { bubbles: true })) })
+  }
+}
+
 async function pressProgression(index = 0) {
+  await openProgression()
   const button = container.querySelectorAll('.progline')[index]
   expect(button).toBeTruthy()
   await act(async () => { button.dispatchEvent(new dom.Event('click', { bubbles: true })) })
@@ -819,6 +826,7 @@ describe('progression guidance', () => {
       },
     })])
 
+    await openProgression()
     expect(container.querySelector('.progline')?.textContent)
       .toContain('Linear progression · Every rep last time — 2.5 kg more.')
   })
@@ -945,6 +953,7 @@ describe('progression guidance', () => {
     mocks.S = persisted
     installDom()
     await act(async () => { root.render(React.createElement(Workout)) })
+    await openProgression()
     expect(container.querySelector('.progline')?.textContent)
       .toContain('Double progression · Top of the rep range in every set — 2.5 kg more, back to 3 reps.')
   })
@@ -1511,8 +1520,8 @@ describe('workout list view', () => {
   it('defaults to cards when the setting is absent (pre-existing profiles)', async () => {
     await mount([exercise('plain-bench', [false]), exercise('plain-row', [false])])
 
-    expect(container.querySelector('[data-testid="workout-list"]')).toBeNull()
-    expect(container.querySelector('[data-testid="workout-swipe-surface"]')).toBeTruthy()
+    // The other exercise is folded to one line.
+    expect(container.querySelectorAll('.exmini').length).toBe(1)
     // Only the current exercise's sets are on screen.
     expect(container.querySelectorAll('[role="checkbox"]').length).toBe(1)
   })
@@ -1522,30 +1531,8 @@ describe('workout list view', () => {
     await mount([exercise('plain-bench', [false])], 0, {
       workoutView: 'list', active: { workoutView: 'cards' },
     })
-    expect(container.querySelector('[data-testid="workout-swipe-surface"]')).toBeTruthy()
-    expect(container.querySelector('[data-testid="workout-list"]')).toBeNull()
+    expect(container.querySelector('[data-testid="workout-list"] .excard')).toBeTruthy()
   })
-})
-
-// The card slid in during a swipe is the card that lands (renderPreview). Rendered without the
-// progression line, it grew by that line the moment it snapped into place.
-it('shows the progression line on the card a swipe slides in, as the card itself will', async () => {
-  const planned = id => exercise(id, [false], {
-    plan: { policy: 'linear', kind: 'up', weight: 62.5, why: ['Every rep last time — {0} {1} more.', 2.5, 'kg'] },
-  })
-  await mount([planned('plain-bench'), planned('plain-row')])
-  const surface = container.querySelector('[data-testid="workout-swipe-surface"]')
-  const pointer = (type, x) => {
-    const event = new dom.Event(type, { bubbles: true })
-    Object.assign(event, { pointerId: 1, pointerType: 'touch', clientX: x, clientY: 20 })
-    return act(async () => { surface.dispatchEvent(event) })
-  }
-  await pointer('pointerdown', 250)
-  await pointer('pointermove', 150)
-  const preview = container.querySelector('.workout-swipe-preview')
-  expect(preview).toBeTruthy()
-  expect(preview.querySelector('.progline')).toBeTruthy()
-  await pointer('pointercancel', 150)
 })
 
 describe('workout compact view', () => {
@@ -1592,6 +1579,7 @@ describe('workout compact view', () => {
     }
     await mount([withExtras([false])], 0, state)
 
+    await openProgression()
     expect(container.querySelector('.progline')).toBeTruthy()
     expect(container.textContent).toContain('Best:')
     expect(container.textContent).toContain('Last time')
@@ -1712,7 +1700,7 @@ describe('workout controls: the more menu and the set menu', () => {
     for (const label of ['Move up', 'Swap exercise']) expect(container.querySelector(`button[aria-label="${label}"]`)).toBeNull()
     expect([...container.querySelectorAll('button')].some(b => b.textContent.trim() === 'Remove exercise')).toBe(false)
     expect([...container.querySelectorAll('button')].some(b => b.textContent.trim() === '+ Drop')).toBe(false)
-    expect([...container.querySelectorAll('button')].some(b => b.textContent.trim() === 'Add set')).toBe(true)
+    expect([...container.querySelectorAll('button')].some(b => b.getAttribute('aria-label') === 'Add set')).toBe(true)
   })
 
   it('routes swap, move, remove, warm-up and details through the More menu of that exercise', async () => {
@@ -1822,7 +1810,7 @@ describe('workout controls: the more menu and the set menu', () => {
     await mount([exercise('plain-bench', [false]), exercise('plain-row', [false])], 0, {
       wc: { setShortcuts: true, pairButtons: true, exerciseButtons: true },
     })
-    const labels = [...container.querySelectorAll('button')].map(b => b.textContent.trim())
+    const labels = [...container.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent.trim())
     expect(labels).toEqual(expect.arrayContaining(['+ Drop', 'Add warm-up set', 'Remove set', 'Make superset with next', 'Move up', 'Swap exercise', 'Remove exercise']))
   })
 
@@ -1917,34 +1905,6 @@ describe('per-side effort completion', () => {
   })
 })
 
-// QA C9: custom exercises store their target as a muscle-map id ("gluteal"); the tag under the
-// exercise name has to show the same label the detail sheet does (Glutes), not the raw id.
-describe('Workout exercise tags', () => {
-  it('names a custom exercise\'s target muscle by its display name', async () => {
-    const { registerCustom } = await import('../lib/exercises.js')
-    registerCustom([{ id: 'cqa1', n: 'QA Custom Thrust', bp: 'upper legs', eq: 'barbell', custom: true, tg: 'gluteal', sm: [], primaries: ['gluteal'], secondaries: [], muscleGroups: ['gluteal'] }])
-    try {
-      await mount([exercise('cqa1', [false])])
-      const tags = [...container.querySelectorAll('.tag')].map(tag => tag.textContent.trim())
-      expect(tags).toContain('Glutes')
-      expect(tags).not.toContain('gluteal')
-    } finally { registerCustom([]) }
-  })
-
-  // The cardio target "cardiovascular system" is a translated key of its own; mapping it through
-  // MUSCLE_NAME must not turn "Herz-Kreislauf" back into English for every built-in cardio exercise.
-  it('keeps the cardio target translated (burpee, de)', async () => {
-    const { _setLangState } = await import('../lib/i18n-core.js')
-    const { default: de } = await import('../locales/de.js')
-    _setLangState('de', de, null, null)
-    try {
-      await mount([exercise('1160', [false])])
-      const tags = [...container.querySelectorAll('.tag')].map(tag => tag.textContent.trim())
-      expect(tags).toContain('Herz-Kreislauf')
-      expect(tags).not.toContain('Cardiovascular system')
-    } finally { _setLangState('en', null, null, null) }
-  })
-})
 
 describe('set-row column header', () => {
   // The L/R rows carry a badge in front of the weight cell that a straight row does not have, so

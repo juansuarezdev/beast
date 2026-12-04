@@ -1897,3 +1897,51 @@ body.resting #toast{top:calc(12px + var(--sat));bottom:auto}
   #timer.rest .acts{flex:0 0 100%;margin-top:0}
   body.resting #app{padding-bottom:calc(220px + var(--sab))}
 }
+
+/* ---------- live session: header, stacked exercise cards, dock ---------- */
+body.insession #app{padding-bottom:var(--sab)}
+body.insession.resting #app{padding-bottom:calc(300px + var(--sab))}
+body.insession #timer{bottom:calc(8px + var(--sab))}
+.whdr.stick{background:var(--bg)}
+.whdr-t{flex:1;min-width:0}
+.whdr .iconbtn.boxed{background:var(--surface);flex:none}
+.wclock{font-family:var(--cond);font-weight:700;font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.wprog,.whdr.stick .wprog{display:flex;gap:3px;height:5px;background:none;border-radius:0;margin-bottom:4px}
+.wprog i{flex:1 1 0;min-width:0;height:5px;background:var(--surface-2)}
+.wprog i.d{background:var(--green)}
+.wprog-l{font-size:12px;line-height:1.5;color:var(--label-2);padding-bottom:8px}
+.wl-unit,.wl-unit.cur{box-shadow:none;background:none;padding:0;min-width:0}
+.excard,.exmini{border-radius:24px;padding:16px;margin-bottom:0}
+.exhead{display:flex;align-items:flex-start;gap:10px}
+.exnum{font-family:var(--cond);font-weight:700;font-size:38px;line-height:1.2;color:var(--acc-text);min-width:22px;flex:none}
+.exhead-t{display:block;flex:1;min-width:0}
+button.extitle{display:block;width:100%;min-height:44px;text-align:start;text-transform:uppercase}
+.exsub{display:flex;align-items:center;gap:4px;width:100%;text-align:start;font-size:13px;line-height:1.45;color:var(--label-2);overflow-wrap:break-word}
+.exsub>span{min-width:0}
+button.exsub{min-height:44px}
+.excard .refline{width:100%;text-align:start;margin-top:8px}
+.refline .kicker{font-family:var(--cond);text-transform:uppercase;letter-spacing:.09em;color:var(--label-2);margin-inline-end:6px}
+.exmini{display:flex;align-items:center;gap:10px;width:100%;text-align:start;color:inherit}
+.exmini-name{display:block;font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:20px;line-height:1.25;overflow-wrap:break-word}
+.exmini-go{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;flex:none;color:var(--label-2)}
+.exmini.done .exnum{color:var(--green)}
+.exmini.done .exmini-go{background:var(--green);color:#07210a}
+.excard .exsets{margin-top:12px}
+.sethead:not(.per-side) .n-sp,.setrow>.n{width:36px;flex:none}
+.sethead .n-sp,.sethead .ck-sp{text-transform:uppercase;font-size:12px;letter-spacing:.02em;text-align:center;white-space:nowrap}
+.sethead.per-side .n-sp{font-size:11px}
+.exacts{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.exacts .btn{flex:1 1 84px;font-family:var(--cond);text-transform:uppercase;font-size:16px;line-height:1.2;padding-inline:8px;white-space:normal}
+/* the -/+ of a field open only while it is being edited: + above, value, - below */
+.stp>button[data-pm]{display:none!important}
+.stp{--btn-floor:0px!important}
+.stp:focus-within{flex-direction:column-reverse;align-items:stretch;height:auto}
+.stp:focus-within>button[data-pm]{display:flex!important;align-items:center;justify-content:center;width:100%;height:44px}
+.sessionacts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 12px}
+.sessiondock{position:sticky;bottom:0;z-index:5;background:var(--bg-el);border-top:1px solid var(--sep);margin-inline:-16px;padding:10px 16px calc(10px + var(--sab));margin-bottom:calc(-1 * var(--sab))}
+.sessiondock .btn{width:100%;min-height:56px;white-space:normal}
+body.resting .sessiondock{position:static}
+#timer.rest .nextset{display:flex;flex-wrap:wrap;column-gap:8px;font-size:13px;line-height:1.45;overflow-wrap:break-word;min-width:0;width:100%}
+#timer.rest .nextset .kicker2{color:var(--label-2)}
+#timer.rest .acts .setdone{flex:2}
+@media (max-height:699px){#timer.rest .nextset{display:none}}

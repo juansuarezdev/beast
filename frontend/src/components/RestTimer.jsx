@@ -1,9 +1,15 @@
 import { useEffect } from 'react'
 import { useUI } from '../store/useUI.js'
-import { t } from '../lib/i18n.js'
+import { useStore } from '../store/useStore.js'
+import { t, exerciseNameFor } from '../lib/i18n.js'
+import { exOr } from '../lib/exercises.js'
+import { fmtNum } from '../lib/format.js'
 import { Button } from './ui.jsx'
 
 const clock = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
+
+// Filled in by the live session, so the panel can tick the current set once the rest is over.
+export const restActions = { setDone: null }
 
 // One bar, two meanings: the rest countdown between sets, and the work countdown during a
 // timed set (issue #16). They are mutually exclusive by construction — startWork() stops any
@@ -14,6 +20,11 @@ export default function RestTimer() {
   const work = useUI(s => s.work)
   const { addRest, stopRest, pauseRest, resumeRest, finishWorkEarly, stopWork } = useUI()
   const on = work || timer
+  const active = useStore(s => s.S?.active)
+  const unit = useStore(s => s.S?.unit)
+  const entry = active?.entries?.[active.cur]
+  const setIdx = entry ? entry.sets.findIndex(x => !x.done) : -1
+  const next = setIdx >= 0 ? entry.sets[setIdx] : null
   // The bar is fixed above the tab bar and floats over whatever is beneath it — during a
   // rest that was the next set's row. Extra bottom padding lets the page scroll clear.
   useEffect(() => {
@@ -42,18 +53,24 @@ export default function RestTimer() {
   // A rest that is over has nothing left to hold, so Ready offers no pause.
   return (
     <div id="timer" className={'rest' + (timer.paused ? ' paused' : '') + (timer.ready ? ' ready' : '')}>
-      <div className="kicker">{t('Rest')}</div>
+      <div className="kicker">{t(timer.ready ? 'Rest finished' : 'Rest')}</div>
       <div className="head">
         <div className="t" role={timer.ready ? 'status' : undefined}>{timer.ready ? t('Ready') : clock(timer.left)}</div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>
       </div>
+      {next && <div className="nextset">
+        <span className="kicker2">{t('Next')}</span>
+        <b>{t('Set {0}', setIdx + 1)}{next.w > 0 && next.r > 0 ? ' · ' + fmtNum(next.w) + ' ' + unit + ' × ' + next.r : ''}</b>
+        <span>{exerciseNameFor(exOr(entry.id))}</span>
+      </div>}
       <div className="acts">
         <Button size="sm" icon="minus" onClick={() => addRest(-15)}>15s</Button>
         <Button size="sm" icon="plus" onClick={() => addRest(15)}>15s</Button>
         {!timer.ready && <Button size="sm" className="pause" icon={timer.paused ? 'play' : 'pause'}
           aria-label={t(timer.paused ? 'Resume' : 'Pause')} aria-pressed={!!timer.paused}
           onClick={timer.paused ? resumeRest : pauseRest} />}
-        <Button size="sm" variant="primary" className="skip" onClick={stopRest}>{t(timer.ready ? 'Dismiss' : 'Skip')}</Button>
+        <Button size="sm" variant={timer.ready && next ? 'plain' : 'primary'} className="skip" onClick={stopRest}>{t(timer.ready ? 'Dismiss' : 'Skip')}</Button>
+        {timer.ready && next && <Button size="sm" variant="primary" icon="check" className="setdone" onClick={() => { stopRest(); restActions.setDone?.() }}>{t('Set done')}</Button>}
       </div>
     </div>
   )
