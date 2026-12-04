@@ -1915,7 +1915,7 @@ body.insession #timer{bottom:calc(8px + var(--sab))}
 .exhead{display:flex;align-items:flex-start;gap:10px}
 .exnum{font-family:var(--cond);font-weight:700;font-size:38px;line-height:1.2;color:var(--acc-text);min-width:22px;flex:none}
 .exhead-t{display:block;flex:1;min-width:0}
-button.extitle{display:block;width:100%;min-height:44px;text-align:start;text-transform:uppercase}
+button.extitle{display:block;width:100%;min-height:48px;text-align:start;text-transform:uppercase}
 .exsub{display:flex;align-items:center;gap:4px;width:100%;text-align:start;font-size:13px;line-height:1.45;color:var(--label-2);overflow-wrap:break-word}
 .exsub>span{min-width:0}
 button.exsub{min-height:44px}
@@ -1965,4 +1965,14 @@ body.resting .sessiondock{position:static}
   .whdr .hdr>.whdr-t{order:1;flex:0 0 100%}
   .whdr .hdr>.wclock{margin-inline-start:auto}
   .whdr .hdr:not(:has(>.wclock))>.iconbtn:last-child{margin-inline-start:auto}
+}
+/* narrowest phones: the condensed capitals give up a step before a long word (de, ru, es) is cut
+   or split, a header button drops under its title, and tags may take two lines */
+@media (max-width:360px){
+  .hdr h1{font-size:28px}
+  .hdr{flex-wrap:wrap}
+  .hdr:not(.whdr .hdr)>div{min-width:min-content}
+  .card h2{font-size:15px;letter-spacing:.04em;overflow-wrap:break-word}
+  .btn:not(.sm):not(.xs){font-size:17px;letter-spacing:.01em}
+  .tag{white-space:normal}
 }
