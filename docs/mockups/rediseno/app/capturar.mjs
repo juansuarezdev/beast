@@ -82,7 +82,7 @@ function revisar() {
   for (let n; (n = walker.nextNode());) {
     const el = n.parentElement
     if (!el.closest('#app, #timer, #tabbar, #toast, #modal-root') || !n.data.trim() || !visible(el)) continue
-    const layer = el.closest('#timer, #tabbar, .whdr, #toast, #modal-root .center, #modal-root .sheet') ?? 'app'
+    const layer = el.closest('#timer, #tabbar, .whdr, .sessiondock, #toast, #modal-root .center, #modal-root .sheet') ?? 'app'
     for (const r of rects(n, 0, n.length)) textos.push({ r, n, el, layer })
     // Una cifra con su unidad, o una palabra, que ocupa dos líneas.
     for (const m of n.data.matchAll(/\d+(?:[.,]\d+)?\s(?:kg|lb|s)(?![a-z])|[^\s\-/·—]+/g)) {
@@ -119,7 +119,7 @@ function tactil() {
     const toca = (dx, dy) => { const h = document.elementFromPoint(x + dx, y + dy); return !!h && (e === h || e.contains(h)) }
     // El temporizador, la barra inferior y la cabecera fija flotan sobre contenido que se
     // desplaza: si tapaban un borde, un control de 44 px o más salía como pequeño (falso positivo).
-    const capas = [...document.querySelectorAll('#timer, #tabbar, .whdr.stick')].filter(c => !c.contains(e))
+    const capas = [...document.querySelectorAll('#timer, #tabbar, .whdr.stick, .sessiondock')].filter(c => !c.contains(e))
     capas.forEach(c => { c.style.visibility = 'hidden' })
     const centro = toca(0, 0)
     const ancho = toca(-21.5, 0) && toca(21.5, 0), alto = toca(0, -21.5) && toca(0, 21.5)
@@ -170,7 +170,7 @@ const terminar = async p => {
       const modal = [...document.querySelectorAll('#modal-root .center, #modal-root .sheet')].pop()
       if (modal) return modal.querySelector('.tiles') ? 'resumen' : modal.matches('.center') ? 'completo' : 'hoja'
       const serie = document.querySelector('.setrow:not(.done) .chk')
-      const sig = [...document.querySelectorAll('#app button')].find(b => /^(Siguiente|Weiter)$/.test(b.textContent.trim()) && !b.disabled)
+      const sig = document.querySelector('.exmini:not(.done)')
       const e = serie || sig
       e?.click()
       return e ? 'sigue' : 'atascado'
@@ -233,6 +233,10 @@ for (const [w, h, lang] of [[320, 568, 'es'], [393, 852, 'es'], [1024, 768, 'es'
   await shot(p + '-2-inicio-ejercicios')
   await empezar()
   await shot(p + '-3-sesion-pendiente')
+  // Un campo abierto enseña sus -/+ encima y debajo del valor.
+  await run(`document.querySelector('.setrow .stp.w input, .setrow .stp.w .val')?.focus()`); await sleep(400)
+  await shot(p + '-3-sesion-campo-abierto')
+  await run('document.activeElement?.blur()'); await sleep(200)
   await click('.setrow .chk')
   await shot(p + '-4-descanso')
   // Un aviso largo con el panel de descanso visible (se pinta a mano y se retira).
