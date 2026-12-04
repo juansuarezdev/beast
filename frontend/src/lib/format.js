@@ -123,6 +123,9 @@ export const uid = () => Date.now().toString(36) + Math.random().toString(36).sl
 // What each accent is called, for a screen reader (Settings' swatches carry no text).
 export const ACCENT_NAMES = { lime: 'Green', sky: 'Blue', orange: 'Orange', violet: 'Purple', pink: 'Pink', red: 'Red', teal: 'Teal', gold: 'Yellow' }
 export const ACCENTS = { lime: '#30d158', sky: '#0a84ff', orange: '#ff9f0a', violet: '#bf5af2', pink: '#ff375f', red: '#ff453a', teal: '#40c8e0', gold: '#ffd60a' }
+// Lime was the old default and is stored on every profile that never picked a colour. Green now
+// means "completed" only, so it resolves to red; the stored value is left as it is.
+export const effectiveAccent = key => (ACCENTS[key] && key !== 'lime' ? key : 'red')
 // Text drawn on top of that swatch. Matches the --on-acc values in index.css.
 export const ACCENT_INK = { lime: '#000000', sky: '#ffffff', orange: '#000000', violet: '#ffffff', pink: '#ffffff', red: '#ffffff', teal: '#000000', gold: '#000000' }
 // Android color int, opaque. JS bitwise ops are signed, so the high bit is cleared back to unsigned.
