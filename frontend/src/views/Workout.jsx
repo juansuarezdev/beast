@@ -647,7 +647,8 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
           {isFirstWarmup && <div className="setph">{t('Warm-up')}</div>}
           {role === 'top' && <div className="setph">{t('Top set')}</div>}
           {startsBackoff && <div className="setph">{t('Back-off')}</div>}
-          {!warm && warmBefore && <div className="setsep" />}
+          {/* a named phase brings its own rule */}
+          {!warm && warmBefore && !role && <div className="setsep" />}
           {perSide && !warm && isSideSet(s) ? (
             // Unilateral work set: the number sits beside a two-row L/R stack, each side logged
             // and ticked on its own (issue #60).
