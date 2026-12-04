@@ -1873,7 +1873,7 @@ body.chips-dragging *{cursor:inherit}
 @media (max-width:360px){.wtitle{font-size:20px}}
 
 /* the rest panel owns the bottom of the screen, so a toast shows at the top meanwhile */
-body.resting #toast{top:calc(12px + var(--sat));bottom:auto}
+body.resting #toast{top:calc(12px + var(--sat));bottom:auto;background:var(--surface-2)}
 
 /* superset header: "Unpair" drops to its own line before it leaves the card */
 .ss-hd{flex-wrap:wrap}
@@ -1950,6 +1950,12 @@ body.resting .sessiondock{position:static}
 #timer.rest .acts{flex-wrap:wrap}
 #timer.rest .acts .btn{flex:1 1 auto;padding-inline:8px}
 #timer.rest .acts .setdone{flex-grow:2}
+/* short phones: the name is already on the card, and the buttons have to share one line */
+@media (min-height:500px) and (max-height:699px){#timer.rest .nextset .exn.same{display:none}}
+@media (max-width:360px){
+  #timer.rest .acts{gap:5px}
+  #timer.rest .acts .btn{font-size:15px;letter-spacing:0;padding-inline:5px}
+}
 /* on desktop the next set takes its own line above the clock, not a squeeze beside it */
 @media (min-width:1000px){
   #timer.rest{flex-wrap:wrap}

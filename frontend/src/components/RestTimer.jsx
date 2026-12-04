@@ -81,7 +81,8 @@ export default function RestTimer() {
       {next && <div className="nextset">
         <span className="kicker2">{t('Next')}</span>
         <b>{nextName}{load.w > 0 && load.r > 0 ? ' · ' + fmtNum(load.w) + '\u00a0' + unit + '\u00a0×\u00a0' + load.r : ''}</b>
-        <span>{exerciseNameFor(exOr(entry.id))}</span>
+        {/* in a superset the next set may be on another exercise, so its name always shows */}
+        <span className={entry.sg ? 'exn' : 'exn same'}>{exerciseNameFor(exOr(entry.id))}</span>
       </div>}
       <div className="acts">
         {!canTick && <>
