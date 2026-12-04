@@ -2,8 +2,9 @@
 //   1) cd frontend && VITE_DEMO=1 npx vite --port 5199 --strictPort
 //   2) node docs/mockups/rediseno/app/capturar.mjs      (CHROME=ruta para otro navegador)
 // Falla (código 1) si algo se sale a lo ancho, corta su texto, se solapa con otro texto, parte
-// una palabra o una cifra con su unidad, o si un botón de la sesión mide menos de 44 px.
-// En alemán solo comprueba; los PNG son en español.
+// una palabra o una cifra con su unidad, o si en Inicio o en la sesión un control tiene un área
+// táctil menor de 44x44 px (salvo las excepciones de `tactil`, que se listan al final).
+// En alemán y en las pantallas secundarias solo comprueba; los PNG son en español.
 import { spawn } from 'node:child_process'
 import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
@@ -89,30 +90,61 @@ function revisar() {
   const tabbar = document.querySelector('#tabbar')?.getBoundingClientRect()
   if (timer && tabbar && timer.bottom > tabbar.top + 1 && timer.top < tabbar.bottom - 1
     && timer.right > tabbar.left && timer.left < tabbar.right) bad.push('solape: temporizador / barra inferior')
-  if (location.hash.includes('workout')) for (const e of document.querySelectorAll('#app .btn, #timer .btn')) {
-    const r = e.getBoundingClientRect()
-    if (r.height && r.height < 43.5) bad.push('menos de 44 px: ' + nombre(e) + ' ' + Math.round(r.height))
-  }
   return bad
+}
+
+// El área táctil se mide tocando: el centro y los puntos a 21,5 px a cada lado, arriba y abajo
+// tienen que caer en el control (así cuentan las ampliaciones ::before y lo que tape un vecino).
+// Excepciones, solo de ancho: en 320 px no caben en la fila sin cambiar las columnas.
+function tactil() {
+  const bad = new Set(), excepciones = new Set()
+  const y0 = scrollY
+  for (const e of document.querySelectorAll('#app button, #app [role=button], #app input, #timer button, #tabbar button')) {
+    if (e.disabled || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+    e.scrollIntoView({ block: 'center', inline: 'nearest' })
+    const r = e.getBoundingClientRect()
+    if (!r.width || !r.height) continue
+    const x = r.left + r.width / 2, y = r.top + r.height / 2
+    const toca = (dx, dy) => { const h = document.elementFromPoint(x + dx, y + dy); return !!h && (e === h || e.contains(h)) }
+    if (!toca(0, 0)) continue // tapado por una capa flotante
+    const ancho = toca(-21.5, 0) && toca(21.5, 0), alto = toca(0, -21.5) && toca(0, 21.5)
+    const quien = e.tagName + '.' + (e.getAttribute('class') || '') + ' «' + (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30) + '»'
+    const soloAncho = e.closest('.stp, .effcell, .effcell-stp') ? 'steppers y campos de la fila'
+      : e.matches('.wday') ? 'días de la tira semanal' : null
+    if (!alto || (!ancho && !soloAncho)) bad.add('menos de 44 px (' + (alto ? 'ancho' : 'alto') + '): ' + quien + ' ' + Math.round(r.width) + 'x' + Math.round(r.height))
+    else if (!ancho) excepciones.add(soloAncho + ': ' + Math.round(r.width) + ' px')
+  }
+  scrollTo(0, y0)
+  return { bad: [...bad], excepciones: [...excepciones] }
 }
 
 let problemas = 0
 let guardar = true
-const shot = async name => {
+const excepciones = new Set()
+// La captura se hace antes de medir las áreas táctiles, que desplazan la página.
+const shot = async (name, { medir = true, png = guardar } = {}) => {
   const bad = await run(`(${revisar})()`)
-  problemas += bad.length
-  if (bad.length) console.log(name, bad)
-  if (guardar) {
+  if (png) {
     const { data } = await send('Page.captureScreenshot', { format: 'png' })
     writeFileSync(join(OUT, name + '.png'), Buffer.from(data, 'base64'))
   }
+  if (medir) {
+    const t = await run(`(${tactil})()`)
+    bad.push(...t.bad)
+    t.excepciones.forEach(x => excepciones.add(x))
+    await sleep(200)
+  }
+  problemas += bad.length
+  if (bad.length) console.log(name, bad)
   console.log(bad.length ? 'MAL' : 'ok', name)
 }
 const load = async () => { await send('Page.navigate', { url: URL_APP }); await sleep(3000) }
 
-// Modo demo con textos largos: nombre de rutina largo y pesos de tres cifras con decimal.
-// `primero` cambia el primer ejercicio de la rutina de hoy (unilateral, por tiempo).
-const preparar = async (lang, primero = {}) => {
+// Modo demo con textos largos: nombre de usuario y de rutina largos, un ejercicio propio de
+// nombre largo en primer lugar y pesos de tres cifras con decimal.
+// `primero` cambia el primer ejercicio de la rutina de hoy (unilateral, por tiempo), `ajustes`
+// se mezcla en el estado (vista de la sesión) y `superserie` une los dos primeros.
+const preparar = async (lang, primero = {}, { ajustes = {}, superserie = false } = {}) => {
   await load()
   await run(`localStorage.clear(); localStorage.setItem('gym_guest', '1')`)
   await load()
@@ -121,17 +153,25 @@ const preparar = async (lang, primero = {}) => {
     S.lang = ${JSON.stringify(lang)}
     S.routines.forEach(r => { r.name = 'Pierna y glúteo: fuerza máxima de invierno'; r.ex.forEach(e => { e.weight = 182.5 }) })
     S.week[new Date().getDay()] = S.routines[2].id
-    Object.assign(S.routines[2].ex[0], ${JSON.stringify(primero)})
+    S.customEx = [{ id: 'cx-largo', n: 'Sentadilla búlgara con mancuernas y pausa isométrica profunda', bp: 'upper legs', tg: 'glutes', sm: [], eq: 'dumbbell', custom: true }]
+    const ex = S.routines[2].ex
+    ex[0].id = 'cx-largo'
+    Object.assign(ex[0], ${JSON.stringify(primero)})
+    if (${superserie}) ex[0].sg = ex[1].sg = 'sg1'
+    Object.assign(S, ${JSON.stringify(ajustes)})
     localStorage.setItem('gym_state_v1', JSON.stringify(S))
+    localStorage.setItem('gym_user', JSON.stringify({ id: 'u1', name: 'Maximiliano Bartolomé de la Santísima' }))
   })()`)
   await load()
 }
+const pantalla = (width, height) => send('Emulation.setDeviceMetricsOverride',
+  { width, height, deviceScaleFactor: width < 1000 ? 2 : 1, mobile: width < 1000 })
 
 await send('Page.enable')
 for (const [w, h, lang] of [[320, 568, 'es'], [393, 852, 'es'], [1024, 768, 'es'], [320, 568, 'de'], [1024, 768, 'de']]) {
   const p = lang === 'es' ? String(w) : w + '-' + lang
   guardar = lang === 'es'
-  await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: w < 1000 ? 2 : 1, mobile: w < 1000 })
+  await pantalla(w, h)
 
   await preparar(lang)
   await shot(p + '-1-inicio')
@@ -163,6 +203,39 @@ for (const [w, h, lang] of [[320, 568, 'es'], [393, 852, 'es'], [1024, 768, 'es'
   await click('.setgo')
   await shot(p + '-8-serie-por-tiempo')
 }
+
+// Vistas lista y compacta, y superserie.
+for (const [w, h] of [[320, 568], [393, 852]]) {
+  await pantalla(w, h)
+  for (const [vista, superserie] of [['list', false], ['compact', false], ['cards', true], ['compact', true]]) {
+    await preparar('es', {}, { ajustes: { workoutView: vista }, superserie })
+    await click('#tabbar button.start')
+    await shot(w + '-vista-' + vista + (superserie ? '-superserie' : ''), { png: w === 320 })
+  }
+}
+
+// iPhone en horizontal: el temporizador no puede ocupar más de un tercio del alto.
+for (const [w, h] of [[667, 375], [852, 393]]) for (const lang of ['es', 'de']) {
+  await pantalla(w, h)
+  await preparar(lang)
+  await click('#tabbar button.start')
+  await click('.setrow .chk')
+  const alto = Math.round(await run(`document.querySelector('#timer').getBoundingClientRect().height`))
+  console.log('temporizador en ' + w + 'x' + h + ': ' + alto + ' px de alto')
+  if (alto > h / 3) { problemas++; console.log('MAL temporizador demasiado alto') }
+  await shot(w + '-horizontal-' + lang, { png: lang === 'es' && w === 667, medir: false })
+}
+
+// Pantallas secundarias a 320 px: solo texto (salidas, cortes, solapes y palabras partidas).
+await pantalla(320, 568)
+for (const lang of ['es', 'de', 'ru']) {
+  await preparar(lang)
+  for (const ruta of ['settings', 'plan', 'library', 'stats']) {
+    await run(`location.hash = '#/${ruta}'`); await sleep(1200)
+    await shot('320-' + lang + '-' + ruta, { medir: false, png: false })
+  }
+}
 ws.close()
+if (excepciones.size) console.log('excepciones de ancho táctil:', [...excepciones])
 console.log(problemas ? problemas + ' problemas' : 'sin problemas')
 process.exit(problemas ? 1 : 0)
