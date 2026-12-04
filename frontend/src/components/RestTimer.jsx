@@ -6,6 +6,7 @@ import { t, exerciseNameFor } from '../lib/i18n.js'
 import { exOr } from '../lib/exercises.js'
 import { fmtNum } from '../lib/format.js'
 import { isSideSet, isWarmupRow } from '../lib/workout-model.js'
+import { roleOf } from '../lib/topset.js'
 import { Button } from './ui.jsx'
 
 const clock = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
@@ -32,6 +33,14 @@ export default function RestTimer() {
   // Numbered as the table numbers it: warm-ups and work sets count separately.
   const warm = !!next && isWarmupRow(next)
   const phaseNum = next ? entry.sets.slice(0, setIdx + 1).filter(x => isWarmupRow(x) === warm).length : 0
+  // With a top set + back-off plan the set is named by its phase, like the table.
+  const cfg = next ? { ...(entry.target || {}), id: entry.id } : null
+  const role = next ? roleOf(cfg, entry.sets, setIdx) : null
+  const nextName = !next ? ''
+    : warm ? t('Warm-up') + ' ' + phaseNum
+    : role === 'top' ? t('Top set')
+    : role === 'backoff' ? t('Back-off') + ' ' + entry.sets.slice(0, setIdx + 1).filter((x, i) => roleOf(cfg, entry.sets, i) === 'backoff').length
+    : t('Set {0}', phaseNum)
   // A per-side row shows the numbers of the side still to do.
   const load = next && isSideSet(next) ? next.sides[next.sides.L.done ? 'R' : 'L'] : next
   // The bar is fixed above the tab bar and floats over whatever is beneath it — during a
@@ -60,6 +69,8 @@ export default function RestTimer() {
   // order; Skip is pushed to the far edge, away from the button you tap to buy more time.
   // Pause sits between them as an icon (#193): it holds the time, it neither adds nor ends it.
   // A rest that is over has nothing left to hold, so Ready offers no pause.
+  // Over, with the set at hand to tick: only Dismiss and Set done, as in the mockup.
+  const canTick = !!(timer.ready && next && setDone)
   return (
     <div id="timer" className={'rest' + (timer.paused ? ' paused' : '') + (timer.ready ? ' ready' : '')}>
       <div className="kicker">{t(timer.ready ? 'Rest finished' : 'Rest')}</div>
@@ -69,17 +80,19 @@ export default function RestTimer() {
       </div>
       {next && <div className="nextset">
         <span className="kicker2">{t('Next')}</span>
-        <b>{warm ? t('Warm-up') + ' ' + phaseNum : t('Set {0}', phaseNum)}{load.w > 0 && load.r > 0 ? ' · ' + fmtNum(load.w) + '\u00a0' + unit + '\u00a0×\u00a0' + load.r : ''}</b>
+        <b>{nextName}{load.w > 0 && load.r > 0 ? ' · ' + fmtNum(load.w) + '\u00a0' + unit + '\u00a0×\u00a0' + load.r : ''}</b>
         <span>{exerciseNameFor(exOr(entry.id))}</span>
       </div>}
       <div className="acts">
-        <Button size="sm" icon="minus" onClick={() => addRest(-15)}>15s</Button>
-        <Button size="sm" icon="plus" onClick={() => addRest(15)}>15s</Button>
+        {!canTick && <>
+          <Button size="sm" icon="minus" onClick={() => addRest(-15)}>15s</Button>
+          <Button size="sm" icon="plus" onClick={() => addRest(15)}>15s</Button>
+        </>}
         {!timer.ready && <Button size="sm" className="pause" icon={timer.paused ? 'play' : 'pause'}
           aria-label={t(timer.paused ? 'Resume' : 'Pause')} aria-pressed={!!timer.paused}
           onClick={timer.paused ? resumeRest : pauseRest} />}
-        <Button size="sm" variant={timer.ready && next && setDone ? 'plain' : 'primary'} className="skip" onClick={stopRest}>{t(timer.ready ? 'Dismiss' : 'Skip')}</Button>
-        {timer.ready && next && setDone && <Button size="sm" variant="primary" icon="check" className="setdone" onClick={() => { stopRest(); setDone() }}>{t('Set done')}</Button>}
+        <Button size="sm" variant={canTick ? 'plain' : 'primary'} className="skip" onClick={stopRest}>{t(timer.ready ? 'Dismiss' : 'Skip')}</Button>
+        {canTick && <Button size="sm" variant="primary" icon="check" className="setdone" onClick={() => { stopRest(); setDone() }}>{t('Set done')}</Button>}
       </div>
     </div>
   )

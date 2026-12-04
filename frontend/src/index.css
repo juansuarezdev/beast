@@ -1895,7 +1895,7 @@ body.resting #toast{top:calc(12px + var(--sat));bottom:auto}
   #timer.ready .t{flex:0 1 auto;min-width:0}
   #timer.rest .bar{flex:1}
   #timer.rest .acts{flex:0 0 100%;margin-top:0}
-  body.resting #app{padding-bottom:calc(220px + var(--sab))}
+  body.resting #app{padding-bottom:calc(260px + var(--sab))}
 }
 
 /* ---------- live session: header, stacked exercise cards, dock ---------- */
@@ -1944,4 +1944,5 @@ body.resting .sessiondock{position:static}
 #timer.rest .nextset{display:flex;flex-wrap:wrap;column-gap:8px;font-size:13px;line-height:1.45;overflow-wrap:break-word;min-width:0;width:100%}
 #timer.rest .nextset .kicker2{color:var(--label-2)}
 #timer.rest .acts .setdone{flex:2}
-@media (max-height:699px){#timer.rest .nextset{display:none}}
+/* a phone on its side has no room for it; a short portrait one still shows it */
+@media (max-height:499px){#timer.rest .nextset{display:none}}
