@@ -133,7 +133,7 @@ export default function Home() {
         <div><strong>{plan.reduce((n, e) => n + setsOf(e), 0)}</strong><span>{t('Sets')}</span></div>
       </div>
       <Button variant="primary" icon="play" onClick={onToday}>{t('Start workout')}</Button>
-      {plan.map((e, i) => <div key={i} className="card dayex" {...tappable(onToday)}>
+      {plan.map((e, i) => <div key={i} className="card dayex">
         <span className="dayex-n">{i + 1}</span>
         <div className="dayex-t">
           <div className="dayex-name">{exerciseNameFor(EXIDX[e.id] || { n: t('Unknown exercise') })}</div>
