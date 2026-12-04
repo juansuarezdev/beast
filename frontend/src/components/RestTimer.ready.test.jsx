@@ -99,3 +99,15 @@ describe('RestTimer pause and resume', () => {
     expect(pause()).toBeNull()
   })
 })
+
+describe('RestTimer label and ready state', () => {
+  it('labels the rest and marks it ready only once it is over', () => {
+    act(() => useUI.getState().startRest(2, 0))
+    mount()
+    const has = c => host.querySelector('#timer').classList.contains(c)
+    expect(host.querySelector('#timer .kicker').textContent).toBe('Rest')
+    expect(has('ready')).toBe(false)
+    act(() => vi.advanceTimersByTime(2000))
+    expect(has('ready')).toBe(true)
+  })
+})
