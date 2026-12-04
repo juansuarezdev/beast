@@ -856,13 +856,6 @@ function ActiveWorkout() {
   // both would win over a scroll made right here. A frame asked for now runs after theirs.
   const listRef = useRef(null)
   const hdrRef = useRef(null)
-  // The rest panel takes the bottom of a short phone: bring the row you do next above it.
-  const resting = !!timer
-  useEffect(() => {
-    if (!resting) return
-    const frame = window.requestAnimationFrame(() => reveal(document.querySelector('.wl-unit.cur .setrow.now') || document.querySelector('.setrow.now')))
-    return () => window.cancelAnimationFrame(frame)
-  }, [resting])
   // A field grows its -/+ when it takes focus; show all of it. Moving between its own buttons
   // does not scroll, so none of them shifts under the pointer.
   const showField = e => {
@@ -890,6 +883,16 @@ function ActiveWorkout() {
     // With only the current card open, moving on to the next exercise brings it into view too.
     // Keyed on the unit: moving between superset partners belongs to the row scroll above.
   }, [workoutView, expandAll ? null : unit[0]])
+
+  // The rest panel takes the bottom of a short phone: bring the row you do next above it, for
+  // every set ticked and again when the panel grows into "ready" (not on each tick of the clock).
+  // After the scroll above, so that its frame runs last.
+  const restKey = timer ? [cur, setsDoneActive(A), !!timer.ready].join(':') : null
+  useEffect(() => {
+    if (!restKey) return
+    const frame = window.requestAnimationFrame(() => reveal(document.querySelector('.wl-unit.cur .setrow.now') || document.querySelector('.setrow.now')))
+    return () => window.cancelAnimationFrame(frame)
+  }, [restKey])
 
   // Progress counts effective sets: warm-ups are not part of it.
   const total = workUnitsTotal(A.entries)
