@@ -106,8 +106,14 @@ function tactil() {
     if (!r.width || !r.height) continue
     const x = r.left + r.width / 2, y = r.top + r.height / 2
     const toca = (dx, dy) => { const h = document.elementFromPoint(x + dx, y + dy); return !!h && (e === h || e.contains(h)) }
-    if (!toca(0, 0)) continue // tapado por una capa flotante
+    // El temporizador, la barra inferior y la cabecera fija flotan sobre contenido que se
+    // desplaza: si tapaban un borde, un control de 44 px o más salía como pequeño (falso positivo).
+    const capas = [...document.querySelectorAll('#timer, #tabbar, .whdr.stick')].filter(c => !c.contains(e))
+    capas.forEach(c => { c.style.visibility = 'hidden' })
+    const centro = toca(0, 0)
     const ancho = toca(-21.5, 0) && toca(21.5, 0), alto = toca(0, -21.5) && toca(0, 21.5)
+    capas.forEach(c => { c.style.visibility = '' })
+    if (!centro) continue // tapado por otra cosa
     const quien = e.tagName + '.' + (e.getAttribute('class') || '') + ' «' + (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30) + '»'
     const soloAncho = e.closest('.stp, .effcell, .effcell-stp') ? 'steppers y campos de la fila'
       : e.matches('.wday') ? 'días de la tira semanal' : null
