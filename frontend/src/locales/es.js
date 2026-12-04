@@ -731,7 +731,7 @@ export default {
   'Time': 'Tiempo',
   'Seconds': 'Segundos',
   'A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.': 'Un temporizador corre mientras aguantas la serie. Deja el peso en 0 para isométricos con tu propio peso.',
-  'Done': 'Listo',
+  'Done': 'Hecho',
   'Start set': 'Iniciar serie',
   'Hold logged': 'Isométrico registrado',
   'Longest hold per workout': 'Isométrico más largo por entrenamiento',
