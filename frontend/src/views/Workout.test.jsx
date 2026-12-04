@@ -1126,12 +1126,18 @@ describe('effort cell (colour-coded RIR/RPE quick picker)', () => {
     expect(effCells()).toHaveLength(1)
   })
 
-  it('focuses a logged rating when tapped, so its -/+ open where buttons take no focus', async () => {
+  it('first tap on a logged rating only focuses it, so its -/+ are not behind the picker', async () => {
     await mountEffort([2])
+    mocks.effortPickerSheet.mockClear()
     const value = effCells()[0]
     value.focus = vi.fn()
     await act(async () => { value.dispatchEvent(new dom.Event('click', { bubbles: true })) })
     expect(value.focus).toHaveBeenCalled()
+    expect(mocks.effortPickerSheet).not.toHaveBeenCalled()
+    Object.defineProperty(document, 'activeElement', { configurable: true, get: () => value })
+    await act(async () => { value.dispatchEvent(new dom.Event('click', { bubbles: true })) })
+    expect(mocks.effortPickerSheet).toHaveBeenCalledTimes(1)
+    delete document.activeElement
   })
 
   it('labels an unrated cell with the scale name, not a value or a colour', async () => {
@@ -1178,11 +1184,14 @@ describe('effort cell (colour-coded RIR/RPE quick picker)', () => {
     expect(effCellList()[0].getAttribute('style')).toContain('--yellow')
   })
 
-  it('opens the picker for the set on tap, passing scale, current value and a writer', async () => {
+  it('opens the picker on a tap of the focused rating, passing scale, current value and a writer', async () => {
     await mountEffort([2])
+    const cell = effCells()[0]
+    Object.defineProperty(document, 'activeElement', { configurable: true, get: () => cell })
     await act(async () => {
-      effCells()[0].dispatchEvent(new dom.Event('click', { bubbles: true }))
+      cell.dispatchEvent(new dom.Event('click', { bubbles: true }))
     })
+    delete document.activeElement
     expect(mocks.effortPickerSheet).toHaveBeenCalledOnce()
     const [scale, value, onPick] = mocks.effortPickerSheet.mock.calls[0]
     expect(scale).toBe('rir')

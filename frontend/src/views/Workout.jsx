@@ -454,6 +454,14 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
   // rating or change one. rirOf-via-effortColor keeps the colour identical whether the value
   // is logged as RIR or RPE. With the +/- buttons switched off (Workout controls) a logged
   // rating is just the tinted value, which still opens the picker.
+  // A logged rating opens like the other fields: the first tap focuses it, which shows its -/+,
+  // and a second one opens the picker (opened at once, the sheet would hide them). WebKit does
+  // not focus a tapped button, hence the explicit focus; holdFocus keeps other browsers from
+  // focusing on press, so the first tap is told apart from the second.
+  const tapRating = open => e => {
+    if (!wc.steppers || e.currentTarget === document.activeElement) return open()
+    e.currentTarget.focus()
+  }
   const effortCell = (s, i, col) => {
     const v = s[col.f] ?? null
     const rir = col.eff === 'rpe' ? (v == null ? null : 10 - v) : v
@@ -470,8 +478,6 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
       if (fresh && !fresh.done) onToggle(i)
     }
     const open = () => effortPickerSheet(col.eff, v, pickEffort)
-    // WebKit does not focus a tapped button, and the -/+ only show while the cell holds focus.
-    const openFocused = e => { e.currentTarget.focus?.(); open() }
     if (v == null) return (
       <button className="effcell is-empty" aria-label={col.hd} onClick={open}>{col.hd}</button>
     )
@@ -480,7 +486,7 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
       <div className={'stp effcell-stp' + (wc.steppers ? '' : ' plain')}
         style={color ? { color, borderColor: color, background: `color-mix(in srgb, ${color} 20%, var(--surface-2))` } : undefined}>
         {wc.steppers && <button {...keepFocus} aria-label={t('Decrease')} onClick={() => step(-1)}><Icon name="minus" /></button>}
-        <button className="val" aria-label={col.hd} onClick={openFocused}>{fmtNum(v)}</button>
+        <button className="val" aria-label={col.hd} {...holdFocus} onClick={tapRating(open)}>{fmtNum(v)}</button>
         {wc.steppers && <button {...keepFocus} aria-label={t('Increase')} onClick={() => step(1)}><Icon name="plus" /></button>}
       </div>
     )
@@ -515,14 +521,13 @@ function ExerciseBlock({ entryIdx, num, compact, dense, editing, onToggle, onTog
       const fresh = useStore.getState().S.active?.entries[entryIdx]?.sets[i]?.sides?.[side]
       if (nv != null && fresh && !fresh.done) onToggleSide(i, side)
     })
-    const openFocused = e => { e.currentTarget.focus?.(); open() }
     if (v == null) return <button className="effcell is-empty" aria-label={col.hd} onClick={open}>{col.hd}</button>
     const step = dir => setSide(i, side, col.f, stepEffort(col.eff, v, dir))
     return (
       <div className={'stp effcell-stp' + (wc.steppers ? '' : ' plain')}
         style={color ? { color, borderColor: color, background: `color-mix(in srgb, ${color} 20%, var(--surface-2))` } : undefined}>
         {wc.steppers && <button {...keepFocus} aria-label={t('Decrease')} onClick={() => step(-1)}><Icon name="minus" /></button>}
-        <button className="val" aria-label={col.hd} onClick={openFocused}>{fmtNum(v)}</button>
+        <button className="val" aria-label={col.hd} {...holdFocus} onClick={tapRating(open)}>{fmtNum(v)}</button>
         {wc.steppers && <button {...keepFocus} aria-label={t('Increase')} onClick={() => step(1)}><Icon name="plus" /></button>}
       </div>
     )
