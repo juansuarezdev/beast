@@ -1861,14 +1861,27 @@ body.chips-dragging *{cursor:inherit}
 .setrow .setgo::before{content:'';position:absolute;inset:-7px}
 .setrow .stp button{height:44px}
 .setrow .stp .num{min-height:44px}
-/* painted at 44: a pseudo-element extension was taken by the neighbouring button, and at the
-   screen edge the swipe surface clipped it */
+/* Painted at 44, where the extension above shrinks to nothing: it was taken by the neighbouring
+   button, and at the screen edge the swipe surface clipped it. Buttons that a more specific rule
+   or an inline size keeps smaller still grow their tap area by up to 6px a side. */
 .iconbtn{width:44px;height:44px}
-.iconbtn::before{inset:0}
+.iconbtn::before{inset:max(-6px,min(0px,50% - 22px))}
 .progline,.refline{min-height:44px;align-items:center}
 .wl-hd .chip{min-height:44px}
-/* 320px with the effort column leaves "182.5" 37px */
-@media (max-width:360px){.setrow.eff3 .stp .num{font-size:15px}.wtitle{font-size:20px}}
+/* narrow phones: the field takes the value box's own 4px, or "182.5" is cut */
+@media (max-width:420px){.setrow .stp .val,.subrow .stp .val{padding-inline:0}}
+@media (max-width:360px){.wtitle{font-size:20px}}
+
+/* the rest panel owns the bottom of the screen, so a toast shows at the top meanwhile */
+body.resting #toast{top:calc(12px + var(--sat));bottom:auto}
+
+/* superset header: "Unpair" drops to its own line before it leaves the card */
+.ss-hd{flex-wrap:wrap}
+.ss-hd>span{flex:1 1 160px;min-width:0}
+.ss-hd>.btn{margin-inline-start:auto}
+/* Below 360px the list view's superset card has no side inset, so its border ran through the
+   header, the ⋯ button and the sets card. The unit around it already frames the pair. */
+@media (max-width:359px){.wl-unit .ss-card{background:none;box-shadow:none}}
 
 /* today's routine name takes the lines it needs instead of an ellipsis */
 .today-row .ttl{display:block;-webkit-line-clamp:none;overflow:visible}
