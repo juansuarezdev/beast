@@ -43,7 +43,7 @@ it('uses the local session day and canonical completed volume', () => {
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
   act(() => root.render(<Heatmap S={{ workouts: [workout], unit: 'lb' }} />))
   const cell = () => [...host.querySelectorAll('.hm-c[title]')].find(e => e.title.startsWith(day))
-  expect(cell().title).toContain('15 min · 215 lb')
+  expect(cell().title).toContain('15 min · 215 lb')
   act(() => [...host.querySelectorAll('button')].find(e => e.textContent === 'Volume').click())
   expect(cell().classList.contains('l4')).toBe(true)
 })

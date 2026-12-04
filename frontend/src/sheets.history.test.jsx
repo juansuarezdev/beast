@@ -64,7 +64,7 @@ describe('exercise history sheet', () => {
     // newest first, oldest last; the warm-up and the unfinished set never show up
     expect(rows[0].querySelector('.ss').textContent).toBe('70×3')
     expect(rows[2].querySelector('.ss').textContent).toBe('60×5  ·  60×5')
-    expect(rows[2].textContent).toContain('Volume 600 kg')
+    expect(rows[2].textContent).toContain('Volume 600 kg')
     // the record was set in the middle session and only that one carries the badge
     expect(rows.map(r => !!r.querySelector('.pr'))).toEqual([false, true, false])
     expect(host.querySelector('.chart svg')).toBeTruthy()
