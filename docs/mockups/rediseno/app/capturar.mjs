@@ -213,10 +213,12 @@ const preparar = async (lang, primero = {}, { ajustes = {}, superserie = false }
     S.routines.forEach(r => { r.name = 'Pierna y glúteo: fuerza máxima de invierno'; r.ex.forEach(e => { e.weight = 182.5 }) })
     S.week[new Date().getDay()] = S.routines[2].id
     S.customEx = [{ id: 'cx-largo', n: 'Sentadilla búlgara con mancuernas y pausa isométrica profunda', bp: 'upper legs', tg: 'glutes', sm: [], eq: 'dumbbell', custom: true }]
-    const ex = S.routines[2].ex
-    ex[0].id = 'cx-largo'
-    Object.assign(ex[0], ${JSON.stringify(primero)})
-    if (${superserie}) ex[0].sg = ex[1].sg = 'sg1'
+    // En todas las rutinas: qué toca hoy depende del día en que se ejecute.
+    S.routines.forEach(({ ex }) => {
+      ex[0].id = 'cx-largo'
+      Object.assign(ex[0], ${JSON.stringify(primero)})
+      if (${superserie}) ex[0].sg = ex[1].sg = 'sg1'
+    })
     Object.assign(S, ${JSON.stringify(ajustes)})
     localStorage.setItem('gym_state_v1', JSON.stringify(S))
     localStorage.setItem('gym_user', JSON.stringify({ id: 'u1', name: 'Maximiliano Bartolomé de la Santísima' }))

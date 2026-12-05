@@ -202,7 +202,7 @@ function MuscleBalance({ S }) {
                   ? <span className="dim" style={{ fontSize: 11, marginInlineStart: 6 }}>{t('primary')}</span>
                   : <span className="dim" style={{ fontSize: 11, marginInlineStart: 6 }}>{t('secondary')}</span>}
               </span>
-              <span className="small dim" style={{ display: 'block', fontWeight: 400 }}>{t('Est. 1RM')}: {fmtNum(row.est)}{' '}{S.unit} ·{fmtDate(row.estDate, true)}</span>
+              <span className="small dim" style={{ display: 'block', fontWeight: 400 }}>{t('Est. 1RM')}: {fmtNum(row.est)}{' '}{S.unit} · {fmtDate(row.estDate, true)}</span>
             </span>
             {/* Filled by width, like the bars around it, rather than a 'to right' gradient: a block
                 starts at the inline start, so in right-to-left it fills from the right. */}
@@ -301,7 +301,7 @@ function StrengthLevelCard({ S }) {
     {sl.lifts.map(l => <div key={l.key} style={{ marginBottom: 10 }}>
       <div className="row between">
         <span>{exerciseNameFor(EXIDX[({ squat: '0043', bench: '0025', deadlift: '0032', press: '0091', row: '0027' })[l.key]])}</span>
-        <span><b>{name(LEVELS[l.level])}</b> <span className="muted small">{fmtNum(l.e1rm)}{' '}{S.unit} ·{l.ratio}×</span></span>
+        <span><b>{name(LEVELS[l.level])}</b> <span className="muted small">{fmtNum(l.e1rm)}{' '}{S.unit} · {l.ratio}×</span></span>
       </div>
       <div role="progressbar" aria-valuemin={0} aria-valuemax={1} aria-valuenow={l.progress} style={{ height: 6, borderRadius: 3, background: 'rgba(127,127,127,.25)', marginTop: 6, overflow: 'hidden' }}>
         <div style={{ width: l.progress * 100 + '%', height: '100%', background: 'var(--acc)' }} />
@@ -310,7 +310,7 @@ function StrengthLevelCard({ S }) {
     </div>)}
     {sl.total && <div className="row between" style={{ marginTop: 4 }}>
       <span className="muted">{t('Squat + bench + deadlift')}</span>
-      <b>{fmtNum(sl.total.w)}{' '}{S.unit} ·{sl.total.ratio}×</b>
+      <b>{fmtNum(sl.total.w)}{' '}{S.unit} · {sl.total.ratio}×</b>
     </div>}
   </div>
 }
