@@ -1998,3 +1998,7 @@ body.resting .sessiondock{position:static}
   .exnum{font-size:26px;min-width:16px}
   .exhead{gap:8px}
 }
+/* a long volume widens its column and left the set count breaking word by word beside it */
+@media (max-width:360px){
+  .tiles.finish .tile:nth-child(n+3){grid-column:1/-1}
+}
