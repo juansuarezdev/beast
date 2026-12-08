@@ -64,7 +64,8 @@ export const fmtPlate = n => (Math.round(n * 100) / 100).toLocaleString(dateLoca
 // Volume stays in the profile's unit throughout: the old shorthand turned anything over
 // 10 000 into "t", which is wrong for a pound profile and made one list mix "18.8t" with
 // "7'535 kg" — two numbers you can't compare at a glance.
-export const fmtVol = (v, unit) => fmtNum(v) + ' ' + unit
+// No-break space: the figure never wraps away from its unit.
+export const fmtVol = (v, unit) => fmtNum(v) + '\u00a0' + unit
 // Plural forms are not automatic when the English string is the key.
 export const exCount = n => t(n === 1 ? '{0} exercise' : '{0} exercises', n)
 export const routineCount = n => t(n === 1 ? '{0} routine' : '{0} routines', n)
@@ -122,7 +123,10 @@ export const localTZ = () => { try { return Intl.DateTimeFormat().resolvedOption
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
 // What each accent is called, for a screen reader (Settings' swatches carry no text).
 export const ACCENT_NAMES = { lime: 'Green', sky: 'Blue', orange: 'Orange', violet: 'Purple', pink: 'Pink', red: 'Red', teal: 'Teal', gold: 'Yellow' }
-export const ACCENTS = { lime: '#30d158', sky: '#0a84ff', orange: '#ff9f0a', violet: '#bf5af2', pink: '#ff375f', red: '#ff453a', teal: '#40c8e0', gold: '#ffd60a' }
+export const ACCENTS = { lime: '#30d158', sky: '#0a84ff', orange: '#ff9f0a', violet: '#bf5af2', pink: '#ff375f', red: '#d2353b', teal: '#40c8e0', gold: '#ffd60a' }
+// Lime was the old default and is stored on every profile that never picked a colour. Green now
+// means "completed" only, so it resolves to red; the stored value is left as it is.
+export const effectiveAccent = key => (ACCENTS[key] && key !== 'lime' ? key : 'red')
 // Text drawn on top of that swatch. Matches the --on-acc values in index.css.
 export const ACCENT_INK = { lime: '#000000', sky: '#ffffff', orange: '#000000', violet: '#ffffff', pink: '#ffffff', red: '#ffffff', teal: '#000000', gold: '#000000' }
 // Android color int, opaque. JS bitwise ops are signed, so the high bit is cleared back to unsigned.

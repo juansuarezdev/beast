@@ -202,12 +202,12 @@ function MuscleBalance({ S }) {
                   ? <span className="dim" style={{ fontSize: 11, marginInlineStart: 6 }}>{t('primary')}</span>
                   : <span className="dim" style={{ fontSize: 11, marginInlineStart: 6 }}>{t('secondary')}</span>}
               </span>
-              <span className="small dim" style={{ display: 'block', fontWeight: 400 }}>{t('Est. 1RM')}: {fmtNum(row.est)} {S.unit} · {fmtDate(row.estDate, true)}</span>
+              <span className="small dim" style={{ display: 'block', fontWeight: 400 }}>{t('Est. 1RM')}: {fmtNum(row.est)}{' '}{S.unit} · {fmtDate(row.estDate, true)}</span>
             </span>
             {/* Filled by width, like the bars around it, rather than a 'to right' gradient: a block
                 starts at the inline start, so in right-to-left it fills from the right. */}
             <span className="bar" style={{ alignSelf: 'center' }}><i style={{ width: Math.round(row.decay * 100) + '%' }} /></span>
-            <span className="v" style={{ alignSelf: 'center' }}>{fmtNum(row.current)} {S.unit}<span className="dim"> · {Math.round(row.decay * 100)}%</span></span>
+            <span className="v" style={{ alignSelf: 'center' }}>{fmtNum(row.current)}{' '}{S.unit}<span className="dim"> · {Math.round(row.decay * 100)}%</span></span>
           </div>
         )) : <div className="muted small">{t('No exercises with an estimated 1RM yet.')}</div>}
       </>}
@@ -301,7 +301,7 @@ function StrengthLevelCard({ S }) {
     {sl.lifts.map(l => <div key={l.key} style={{ marginBottom: 10 }}>
       <div className="row between">
         <span>{exerciseNameFor(EXIDX[({ squat: '0043', bench: '0025', deadlift: '0032', press: '0091', row: '0027' })[l.key]])}</span>
-        <span><b>{name(LEVELS[l.level])}</b> <span className="muted small">{fmtNum(l.e1rm)} {S.unit} · {l.ratio}×</span></span>
+        <span><b>{name(LEVELS[l.level])}</b> <span className="muted small">{fmtNum(l.e1rm)}{' '}{S.unit} · {l.ratio}×</span></span>
       </div>
       <div role="progressbar" aria-valuemin={0} aria-valuemax={1} aria-valuenow={l.progress} style={{ height: 6, borderRadius: 3, background: 'rgba(127,127,127,.25)', marginTop: 6, overflow: 'hidden' }}>
         <div style={{ width: l.progress * 100 + '%', height: '100%', background: 'var(--acc)' }} />
@@ -310,7 +310,7 @@ function StrengthLevelCard({ S }) {
     </div>)}
     {sl.total && <div className="row between" style={{ marginTop: 4 }}>
       <span className="muted">{t('Squat + bench + deadlift')}</span>
-      <b>{fmtNum(sl.total.w)} {S.unit} · {sl.total.ratio}×</b>
+      <b>{fmtNum(sl.total.w)}{' '}{S.unit} · {sl.total.ratio}×</b>
     </div>}
   </div>
 }
@@ -485,7 +485,7 @@ export default function Stats() {
       <div className="tile"><div className="l"><Icon name="dumbbell" />{t('Workouts')}</div><div className="v">{workouts.length}</div></div>
       <div className="tile"><div className="l"><Icon name="calendar" />{t('This month')}</div><div className="v">{monthW}</div></div>
       <div className="tile"><div className="l"><Icon name="flame" />{t('Week streak')}</div><div className="v">{streakWeeks(S)}</div></div>
-      <div className="tile"><div className="l"><Icon name="scale" />{t('Weight 30d')}</div><div className="v" style={{ fontSize: 22, color: bwDelta30 === null ? 'inherit' : bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>{bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + fmtNum(bwDelta30) + ' ' + S.unit}</div></div>
+      <div className="tile"><div className="l"><Icon name="scale" />{t('Weight 30d')}</div><div className="v" style={{ fontSize: 22, color: bwDelta30 === null ? 'inherit' : bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>{bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + fmtNum(bwDelta30) + ' ' + S.unit}</div></div>
 
     </div>
 
@@ -552,7 +552,7 @@ export default function Stats() {
             {onEff ? '' : <> · {t('Best:')}{' '}<b className="accent">{fmtNum(onE1 ? e1Best.est : exBest)} {onE1 ? S.unit : exUnit}</b></>}
           </div>
           {onE1 && <div className="small dim" style={{ marginTop: 4 }}>
-            {t('Best estimate from {0} on {1} — an estimate, not a tested max.', fmtNum(e1Best.w) + ' ' + S.unit + ' × ' + e1Best.r, fmtDate(e1Best.d, true))}
+            {t('Best estimate from {0} on {1} — an estimate, not a tested max.', fmtNum(e1Best.w) + ' ' + S.unit + ' × ' + e1Best.r, fmtDate(e1Best.d, true))}
           </div>}
           {!onEff && !onE1 && showEff && <div className="small dim" style={{ marginTop: 4 }}>
             {t('A fuller dot means less left in the tank — the same weight at a lower {0} is progress the line alone does not show.', hd)}

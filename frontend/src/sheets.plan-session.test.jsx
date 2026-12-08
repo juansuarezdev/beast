@@ -46,6 +46,28 @@ beforeEach(() => {
 })
 afterEach(() => { vi.useRealTimers() })
 
+// The header and the dock count effective sets, so the confirmation must not count warm-ups either.
+describe('finishing with a warm-up left unchecked', () => {
+  const finishWith = pick => {
+    install([{ id: 'A', name: 'Plan A', emoji: 'dumbbell', ex: [{ id: BENCH, sets: 2, reps: 10, weight: 50, mode: 'reps', warmupSets: 1 }] }])
+    startOn('2026-09-07', ['A'])
+    expect(S().active.entries[0].sets.some(isWarmupRow)).toBe(true)
+    upd(s => s.active.entries[0].sets.filter(pick).forEach(x => { x.done = true }))
+    act(() => finishWorkout())
+  }
+
+  it('does not ask to finish early once every effective set is done', () => {
+    finishWith(x => !isWarmupRow(x))
+    expect(S().active).toBeFalsy()
+  })
+
+  it('still asks while an effective set is open', () => {
+    finishWith(isWarmupRow)
+    expect(S().active).toBeTruthy()
+    expect(useUI.getState().sheets).toHaveLength(1)
+  })
+})
+
 describe('what you plan is what you train', () => {
   it('a routine edited from 2 × 15 to 2 × 10 opens at 10 on the next training day', () => {
     install([{ id: 'A', name: 'Plan A', emoji: 'dumbbell', ex: [{ id: BENCH, sets: 2, reps: 15, weight: 50, mode: 'reps' }] }])

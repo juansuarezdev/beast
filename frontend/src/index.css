@@ -413,13 +413,13 @@ h4.sec{
 /* `.cir` is itself a <span>, so the label rules above and below reach it too and
    outrank the `.cir` block — which is how the running state ended up painting an
    orange play glyph onto an orange disc. Both states restate their own colour.
-   The disc is orange in either theme, so its glyph is black, not `--on-acc`. */
+   The running state keeps the accent and is told apart by its pulsing ring. */
 #tabbar button.start .cir{color:var(--on-acc)}
-#tabbar button.start.rec .cir{background:var(--orange);color:#000;box-shadow:0 6px 18px -4px color-mix(in srgb,var(--orange) 55%,transparent)}
-#tabbar button.start.rec span{color:var(--orange)}
+#tabbar button.start.rec .cir{background:var(--acc);color:var(--on-acc);box-shadow:0 6px 18px -4px color-mix(in srgb,var(--acc) 55%,transparent)}
+#tabbar button.start.rec span:not(.cir){color:var(--acc-text,var(--acc))}
 #tabbar button.start.rec .cir::after{
   content:'';position:absolute;inset:0;border-radius:50%;
-  border:2px solid var(--orange);animation:ping 1.9s var(--ease) infinite;
+  border:2px solid var(--acc);animation:ping 1.9s var(--ease) infinite;
 }
 @keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.45);opacity:0}}
 
@@ -1109,8 +1109,8 @@ body.chips-dragging *{cursor:inherit}
   .setrow.timed .stp.r,.sethead.timed .r-sp{--num:41px}
   .setrow.timed .stp.w:not(.plain),.setrow.timed .stp.r:not(.plain),.sethead.timed:not(.plain) .w-sp,.sethead.timed:not(.plain) .r-sp{--btn-floor:16px}
 }
-.setrow.side.done .sidetag{background:var(--acc);color:var(--on-acc)}
-.setrow.side.done{opacity:.45}
+.setrow.side.done .sidetag{background:var(--green);color:#07210a}
+.setrow.side.done{opacity:1}
 
 /* drop-set drops / rest-pause bursts riding on a work row, editable like the row itself
    (issue: drop-sets & rest-pause) */
@@ -1497,7 +1497,7 @@ body.chips-dragging *{cursor:inherit}
 .cal-d.has{background:var(--acc-soft);color:var(--acc)}
 .cal-d.today{box-shadow:inset 0 0 0 1.8px var(--acc)}
 .cal-d i{width:5px;height:5px;border-radius:50%;background:transparent}
-.cal-d i.done{background:var(--acc)}
+.cal-d i.done{background:var(--green)}
 .cal-d i.plan{background:var(--label-3)}
 .cal-d i.ovr{background:var(--orange)}
 .cal-legend{display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:12px;color:var(--label-3)}
@@ -1732,3 +1732,273 @@ body.chips-dragging *{cursor:inherit}
 [dir="rtl"] .hm-wrap,[dir="rtl"] .cal-grid{direction:ltr}
 /* Tight tracking is tuned for Latin; Arabic is a connected script and gets none. */
 [dir="rtl"] *{letter-spacing:0}
+
+/* ============================================================ redesign ===
+   Near-black ground, warm dark cards, red as the only accent, green only for completed,
+   condensed uppercase titles (docs/mockups/rediseno). Fonts ship with the system. Condensed
+   titles keep line-height at 1.15 or more: below that DIN's accents and descenders collide
+   with whatever sits above or below. */
+:root{
+  --cond:"DIN Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;
+  --r-card:24px;--r-lg:22px;--r:14px;
+  --acc-text:var(--acc);
+}
+:root:not([data-theme="light"]){
+  --bg:#090807;--bg-el:#0e0c0b;--surface:#161211;--surface-2:#201b19;--surface-3:#322b28;
+  --label:#eeeae4;--label-2:#a59d97;--label-3:#8a817c;--label-4:#4a423e;
+  --sep:#322b28;--sep-op:#1d1917;
+  --green:#4cc552;
+  --cta:#eeeae4;--cta-ink:#14100f;
+}
+:root[data-accent="red"]{--acc:#d2353b;--acc-2:#a8282d;--on-acc:#fff}
+:root:not([data-theme="light"])[data-accent="red"]{--acc-text:#f2686d}
+.accent,.tag.acc,#tabbar button.on,a{color:var(--acc-text)}
+
+/* titles */
+.hdr h1,.wtitle,.extitle,.today-row .ttl,.dayex-name{
+  font-family:var(--cond);font-weight:700;text-transform:uppercase;letter-spacing:.01em;
+}
+.hdr h1{font-size:36px;line-height:1.15}
+@media (max-width:420px){.hdr h1{font-size:33px}}
+.card h2{
+  font-family:var(--cond);font-weight:700;text-transform:uppercase;
+  font-size:16px;line-height:1.3;letter-spacing:.09em;
+}
+
+/* buttons, tags */
+.iconbtn{border-radius:15px}
+.btn{border-radius:18px;min-height:44px}
+.btn:not(.sm):not(.xs){font-family:var(--cond);text-transform:uppercase;letter-spacing:.05em;font-size:20px;line-height:1.2}
+.btn.sm,.btn.xs{min-height:44px;min-width:44px;border-radius:14px}
+:root:not([data-theme="light"]) .btn.primary{background:var(--cta);color:var(--cta-ink)}
+.tag{border-radius:99px;white-space:nowrap}
+
+/* bottom bar */
+#tabbar button.start .cir{border-radius:19px;box-shadow:none}
+:root:not([data-theme="light"]) #tabbar button.start:not(.rec) .cir{background:var(--cta);color:var(--cta-ink)}
+:root:not([data-theme="light"]) #tabbar button.start:not(.rec) span:not(.cir){color:var(--label)}
+
+/* week strip and today */
+.wday{border-radius:15px;background:var(--surface-2);padding-block:9px}
+.wday .lbl{font-family:var(--cond);font-size:14px;line-height:1.3;color:var(--label-2)}
+.wday .dot.plan{background:var(--label-4)}
+.wday .dot.done{background:var(--green)}
+.wday.today{background:var(--acc)}
+.wday.today .lbl{color:var(--on-acc)}
+.wday.today .num{background:none;color:var(--on-acc);box-shadow:none}
+.wday.today .dot.plan{background:var(--on-acc)}
+.wday.today .dot.done{box-shadow:0 0 0 2px var(--on-acc)}
+.today-row .lrow-i{display:none}
+.today-row .lbl2{font-family:var(--cond);letter-spacing:.1em;font-size:16px;line-height:1.3;color:var(--acc-text)}
+.today-row .ttl{font-size:34px;line-height:1.15;white-space:normal;overflow-wrap:break-word}
+
+/* the day's plan */
+.dayplan{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.dayplan .card{margin-bottom:0}
+.daystats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.daystats>div{background:var(--surface);border-radius:20px;padding:10px 14px;min-width:0}
+.daystats strong{display:block;font-family:var(--cond);font-size:36px;line-height:1.2}
+.daystats span{display:block;font-size:11px;line-height:1.4;color:var(--label-2);text-transform:uppercase;letter-spacing:.05em}
+.dayex{display:flex;align-items:center;gap:14px}
+.dayex-n{font-family:var(--cond);font-size:34px;line-height:1.2;color:var(--acc-text);min-width:24px;flex:none}
+.dayex-t{min-width:0;flex:1}
+.dayex-name{font-size:22px;line-height:1.2;overflow-wrap:break-word}
+
+/* live session */
+.wtitle{font-size:23px;line-height:1.2;overflow-wrap:break-word}
+.hdr>div:has(>.wtitle){flex:1;min-width:0}
+.extitle{font-size:26px;line-height:1.18;font-weight:700;overflow-wrap:break-word}
+/* superset members and the compact view keep their density */
+.extitle.mini{font-size:19px}
+.wprog i{background:var(--green)}
+.sethead{font-family:var(--cond);letter-spacing:.09em}
+.setrow .n,.setrow-side>.n{background:none;font-family:var(--cond);font-size:21px}
+.setrow .stp,.setrow .effcell,.setrow .effcell-stp{border-radius:14px}
+.setrow .stp{background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--surface-3)}
+.setrow.now .stp{box-shadow:inset 0 0 0 2px var(--acc)}
+.setrow.done{opacity:1}
+.setrow.done .n{background:none;color:var(--green)}
+.setrow.done .stp{background:var(--surface-2);box-shadow:none}
+.chk,.ck{border-radius:50%}
+.chk.on{background:var(--green);color:#07210a}
+.setrow.now .chk:not(.on){box-shadow:inset 0 0 0 2px var(--label)}
+
+/* rest: clock large, label above it, nothing sharing a line box */
+#timer{border-radius:26px;background:var(--surface-2)}
+#timer .t{font-family:var(--cond);font-weight:700;font-size:34px;line-height:1.2;letter-spacing:0;white-space:nowrap;flex:none}
+/* Stacked on tall phone and tablet screens only: from 1000px the rest bar is a single 520px row
+   (see the desktop block above), and a phone on its side has no height for a 64px clock. */
+#timer.rest .kicker{display:none}
+@media (max-width:999px) and (min-height:500px){
+  #timer.rest{gap:6px}
+  #timer.rest .kicker{display:block;font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:16px;line-height:1.3;color:var(--label-2)}
+  #timer.rest .head{flex-direction:column;align-items:stretch;gap:6px}
+  #timer.rest .t{font-size:min(64px,16vw);line-height:1.15;text-transform:uppercase}
+  /* "Ready" is a word in 16 languages: let a long one wrap at a space, never clip. */
+  #timer.ready .t{white-space:normal;overflow-wrap:break-word}
+  #timer.rest .bar{flex:none;height:6px}
+  #timer.rest .acts{margin-top:6px}
+}
+#timer.ready{border:2px solid var(--label)}
+/* Work timer: with 44px buttons and a 34px clock a phone has no room for one line, so the
+   buttons drop to a second one and the exercise name wraps instead of being cut. */
+#timer.working{flex-wrap:wrap}
+#timer.working .grow{flex:1 1 120px}
+#timer.working .lbl{white-space:normal;overflow-wrap:break-word}
+#timer.working>.btn:first-of-type{margin-inline-start:auto}
+@media (max-width:999px) and (min-height:500px){
+  body.resting #app{padding-bottom:calc(300px + var(--sab))}
+}
+/* phone on its side: one row, so the sets stay visible above it */
+@media (min-width:560px) and (max-width:999px) and (max-height:499px){
+  #timer.rest{flex-direction:row;align-items:center;gap:10px;padding-block:8px}
+  #timer.rest .head{flex:1;min-width:0}
+  body.resting #app{padding-bottom:calc(180px + var(--sab))}
+}
+/* 44px touch targets: the painted size stays, the tap area grows */
+.chk::before,.ck::before{inset:-7px}
+.setrow .setgo{position:relative}
+.setrow .setgo::before{content:'';position:absolute;inset:-7px}
+.setrow .stp button{height:44px}
+.setrow .stp .num{min-height:44px}
+/* Painted at 44, where the extension above shrinks to nothing: it was taken by the neighbouring
+   button, and at the screen edge the swipe surface clipped it. Buttons that a more specific rule
+   or an inline size keeps smaller still grow their tap area by up to 6px a side. */
+.iconbtn{width:44px;height:44px}
+.iconbtn::before{inset:max(-6px,min(0px,50% - 22px))}
+.progline,.refline{min-height:44px;align-items:center}
+.wl-hd .chip{min-height:44px}
+/* narrow phones: the field takes the value box's own 4px, or "182.5" is cut */
+@media (max-width:420px){.setrow .stp .val,.subrow .stp .val{padding-inline:0}}
+@media (max-width:360px){.wtitle{font-size:20px}}
+
+/* the rest panel owns the bottom of the screen, so a toast shows at the top meanwhile */
+body.resting #toast{top:calc(12px + var(--sat));bottom:auto;background:var(--surface-2)}
+
+/* superset header: "Unpair" drops to its own line before it leaves the card */
+.ss-hd{flex-wrap:wrap}
+.ss-hd>span{flex:1 1 160px;min-width:0}
+.ss-hd>.btn{margin-inline-start:auto}
+/* Below 360px the list view's superset card has no side inset, so its border ran through the
+   header, the ⋯ button and the sets card. The unit around it already frames the pair. */
+@media (max-width:359px){.wl-unit .ss-card{background:none;box-shadow:none}}
+
+/* today's routine name takes the lines it needs instead of an ellipsis */
+.today-row .ttl{display:block;-webkit-line-clamp:none;overflow:visible}
+@media (max-width:420px){.today-row .ttl{font-size:28px}}
+
+/* short phones: label, clock and bar share a line so the rest panel leaves the sets visible */
+@media (max-width:999px) and (min-height:500px) and (max-height:699px){
+  #timer.rest{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px;padding-block:8px}
+  #timer.rest .head{flex:1 1 140px;min-width:0;flex-direction:row;align-items:center;gap:10px}
+  #timer.rest .t{font-size:40px}
+  #timer.ready .t{flex:0 1 auto;min-width:0}
+  #timer.rest .bar{flex:1}
+  #timer.rest .acts{flex:0 0 100%;margin-top:0}
+  body.resting #app{padding-bottom:calc(260px + var(--sab))}
+}
+
+/* ---------- live session: header, stacked exercise cards, dock ---------- */
+body.insession #app{padding-bottom:var(--sab)}
+body.insession.resting #app{padding-bottom:calc(300px + var(--sab))}
+body.insession #timer{bottom:calc(8px + var(--sab))}
+.whdr.stick{background:var(--bg)}
+.whdr-t{flex:1;min-width:0}
+.whdr .iconbtn.boxed{background:var(--surface);flex:none}
+.wclock{font-family:var(--cond);font-weight:700;font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.wprog,.whdr.stick .wprog{display:flex;gap:3px;height:5px;background:none;border-radius:0;margin-bottom:4px}
+.wprog i{flex:1 1 0;min-width:0;height:5px;background:var(--surface-2)}
+.wprog i.d{background:var(--green)}
+.wprog-l{font-size:12px;line-height:1.5;color:var(--label-2);padding-bottom:8px}
+.wl-unit,.wl-unit.cur{box-shadow:none;background:none;padding:0;min-width:0}
+.excard,.exmini{border-radius:24px;padding:16px;margin-bottom:0}
+.exhead{display:flex;align-items:flex-start;gap:10px}
+.exnum{font-family:var(--cond);font-weight:700;font-size:38px;line-height:1.2;color:var(--acc-text);min-width:22px;flex:none}
+.exhead-t{display:block;flex:1;min-width:0}
+button.extitle{display:block;width:100%;min-height:48px;text-align:start;text-transform:uppercase}
+.exsub{display:flex;align-items:center;gap:4px;width:100%;text-align:start;font-size:13px;line-height:1.45;color:var(--label-2);overflow-wrap:break-word}
+.exsub>span{min-width:0}
+button.exsub{min-height:44px}
+.excard .refline{width:100%;text-align:start;margin-top:8px}
+.refline .kicker{font-family:var(--cond);text-transform:uppercase;letter-spacing:.09em;color:var(--label-2);margin-inline-end:6px}
+.exmini{display:flex;align-items:center;gap:10px;width:100%;text-align:start;color:inherit}
+.exmini-name{display:block;font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:20px;line-height:1.25;overflow-wrap:break-word}
+.exmini-go{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;flex:none;color:var(--label-2)}
+.exmini.done .exnum{color:var(--green)}
+.exmini.done .exmini-go{background:var(--green);color:#07210a}
+.excard .exsets{margin-top:12px}
+.sethead:not(.per-side) .n-sp,.setrow>.n{width:36px;flex:none}
+.sethead .n-sp,.sethead .ck-sp{text-transform:uppercase;font-size:12px;letter-spacing:.02em;text-align:center;white-space:nowrap}
+.sethead.per-side .n-sp{font-size:11px}
+.exacts{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.exacts .btn{flex:1 1 84px;font-family:var(--cond);text-transform:uppercase;font-size:16px;line-height:1.2;padding-inline:8px;white-space:normal}
+/* the -/+ of a field open only while it is being edited: + above, value, - below */
+.stp>button[data-pm]{display:none!important}
+.stp{--btn-floor:0px!important}
+.stp:focus-within{flex-direction:column-reverse;align-items:stretch;height:auto}
+/* Open, each -/+ is 44 px wide even over a narrower column (the room above and below the
+   neighbours is empty); the per-row widths above are more specific, hence !important. */
+.stp:focus-within{overflow:visible}
+.stp:focus-within>button[data-pm]{display:flex!important;align-items:center;justify-content:center;align-self:center;width:100%!important;min-width:44px!important;height:44px}
+.sessionacts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 12px}
+.sessiondock{position:sticky;bottom:0;z-index:5;background:var(--bg-el);border-top:1px solid var(--sep);margin-inline:-16px;padding:10px 16px calc(10px + var(--sab));margin-bottom:calc(-1 * var(--sab))}
+.sessiondock .btn{width:100%;min-height:56px;white-space:normal}
+body.resting .sessiondock{position:static}
+#timer.rest .nextset{display:flex;flex-wrap:wrap;column-gap:8px;font-size:13px;line-height:1.45;overflow-wrap:break-word;min-width:0;width:100%}
+#timer.rest .nextset .kicker2{color:var(--label-2)}
+#timer.rest .acts .setdone{flex:2}
+/* a phone on its side has no room for it; a short portrait one still shows it */
+@media (max-height:499px){#timer.rest .nextset{display:none}}
+/* long labels ("Überspringen") drop to a second line instead of leaving a narrow panel */
+#timer.rest .acts{flex-wrap:wrap}
+#timer.rest .acts .btn{flex:1 1 auto;padding-inline:8px}
+#timer.rest .acts .setdone{flex-grow:2}
+/* short phones: the name is already on the card, and the buttons have to share one line */
+@media (min-height:500px) and (max-height:699px){#timer.rest .nextset .exn.same{display:none}}
+@media (max-width:360px){
+  #timer.rest .acts{gap:5px}
+  #timer.rest .acts .btn{font-size:15px;letter-spacing:0;padding-inline:5px}
+}
+/* on desktop the next set takes its own line above the clock, not a squeeze beside it */
+@media (min-width:1000px){
+  #timer.rest{flex-wrap:wrap}
+  #timer.rest .nextset{order:-1;flex-basis:100%}
+  #timer.rest .head{flex:1 1 160px}
+}
+/* the set number opens the set menu: 44px tall, widened by the ::before without moving columns */
+.setrow>.n,.setrow-side>.n{height:44px}
+.setrow-side>.n::before{content:'';position:absolute;inset:0 -10px;z-index:1}
+/* a long routine name gets the whole row on a phone, under the buttons and the clock */
+@media (max-width:420px){
+  .whdr .hdr{flex-wrap:wrap;align-items:center;row-gap:6px}
+  .whdr .hdr>.whdr-t{order:1;flex:0 0 100%}
+  .whdr .hdr>.wclock{margin-inline-start:auto}
+  .whdr .hdr:not(:has(>.wclock))>.iconbtn:last-child{margin-inline-start:auto}
+}
+/* narrowest phones: the condensed capitals give up a step before a long word (de, ru, es) is cut
+   or split, a header button drops under its title, and tags may take two lines */
+@media (max-width:360px){
+  .hdr h1{font-size:28px}
+  .hdr{flex-wrap:wrap}
+  .hdr:not(.whdr .hdr)>div{min-width:min-content}
+  .card h2{font-size:15px;letter-spacing:.04em;overflow-wrap:break-word}
+  .btn:not(.sm):not(.xs){font-size:17px;letter-spacing:.01em}
+  .tag{white-space:normal}
+}
+/* 320x568: the header and a long exercise name left no room for the sets */
+@media (max-width:360px) and (max-height:699px){
+  .whdr.stick .hdr{margin-bottom:6px;row-gap:2px}
+  .whdr .wtitle{font-size:17px}
+  .whdr .sub{font-size:12px;margin-top:0}
+  .wclock{font-size:24px}
+  .whdr.stick .wprog{margin-bottom:2px}
+  .wprog-l{padding-bottom:4px}
+  .excard,.exmini{padding:12px}
+  .extitle:not(.mini){font-size:19px}
+  .exnum{font-size:26px;min-width:16px}
+  .exhead{gap:8px}
+}
+/* a long volume widens its column and left the set count breaking word by word beside it */
+@media (max-width:360px){
+  .tiles.finish .tile:nth-child(n+3){grid-column:1/-1}
+}

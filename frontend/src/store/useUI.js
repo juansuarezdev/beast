@@ -101,12 +101,12 @@ const runRest = (set, get) => {
         chime(snd)
         vibrate([200, 100, 200]); get().flashTimer()
       }
-      // The toast stays even when the rest ran out while the app was hidden: a guest, or anyone
-      // without push permission, gets no notification, and a countdown that silently vanishes
-      // on reopen reads like a bug. Only the loud parts (beep, vibration, flash) are gated.
+      // The panel stays on screen saying the rest is over, so a toast would only repeat it over
+      // the header. Only an open sheet covers the panel, and then the toast says it instead.
+      // Only the loud parts (beep, vibration, flash) are gated on the app having been seen.
       // The native alarm is left armed: this tick can come a little early, and with the screen
       // locked it never runs at all.
-      get().toast(t('Rest over — next set!'))
+      if (get().sheets.length) get().toast(t('Rest over — next set!'))
       if (!MOBILE) maybeRestNotification()
       cancelPushRestTimer()
       stopRestTicking()

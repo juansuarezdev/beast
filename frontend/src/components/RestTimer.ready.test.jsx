@@ -2,7 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import RestTimer from './RestTimer.jsx'
+import RestTimer, { useRestActions } from './RestTimer.jsx'
 import { useUI } from '../store/useUI.js'
 import { useStore } from '../store/useStore.js'
 
@@ -97,5 +97,57 @@ describe('RestTimer pause and resume', () => {
     act(() => useUI.getState().startWork(30, 'Hold', vi.fn()))
     expect(host.querySelector('#timer.working')).not.toBeNull()
     expect(pause()).toBeNull()
+  })
+})
+
+describe('RestTimer label and ready state', () => {
+  it('labels the rest and marks it ready only once it is over', () => {
+    act(() => useUI.getState().startRest(2, 0))
+    mount()
+    const has = c => host.querySelector('#timer').classList.contains(c)
+    expect(host.querySelector('#timer .kicker').textContent).toBe('Rest')
+    expect(has('ready')).toBe(false)
+    act(() => vi.advanceTimersByTime(2000))
+    expect(has('ready')).toBe(true)
+  })
+})
+
+describe('RestTimer next set and Set done', () => {
+  const rows = [
+    { w: 40, r: 10, done: true, phase: 'warmup' },
+    { w: 82.5, r: 6, done: true },
+    { w: 72.5, r: 10, done: false },
+  ]
+  const ready = (entry = { id: '0025', sets: rows }) => {
+    useStore.setState({ S: { ...originalS, sound: false, unit: 'kg', active: { cur: 0, entries: [entry] } } })
+    act(() => useUI.getState().startRest(1, 0))
+    mount()
+    act(() => vi.advanceTimersByTime(1000))
+  }
+  afterEach(() => useRestActions.setState({ setDone: null }))
+
+  it('numbers the next set like the table and keeps number and unit together', () => {
+    ready()
+    expect(host.querySelector('.nextset b').textContent).toBe('Set 2 · 72.5 kg × 10')
+  })
+
+  it('gives a back-off set the number its row has in the table, the top set being 1', () => {
+    ready({ id: '0025', sets: rows, target: { mode: 'reps', sets: 2, reps: 10, repsMin: 6, weight: 82.5, backoff: { pct: 85, repsMin: 10, reps: 14 } } })
+    expect(host.querySelector('.nextset b').textContent).toBe('Back-off 2 · 72.5\u00a0kg\u00a0×\u00a010')
+  })
+
+  it('offers no Set done while no session screen is there to tick it', () => {
+    ready()
+    expect(host.querySelector('#timer .setdone')).toBeNull()
+    expect(host.querySelector('#timer .skip').textContent).toBe('Dismiss')
+  })
+
+  it('ticks through the session screen and closes the rest', () => {
+    const setDone = vi.fn()
+    useRestActions.setState({ setDone })
+    ready()
+    act(() => host.querySelector('#timer .setdone').click())
+    expect(setDone).toHaveBeenCalledTimes(1)
+    expect(useUI.getState().timer).toBeNull()
   })
 })

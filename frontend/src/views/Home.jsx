@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { effectiveRoutineIds, daySessions, nextSessionIds, nextTrainingDay, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
+import { effectiveRoutineIds, daySessions, nextSessionIds, nextTrainingDay, streakWeeks, lastBW, setsDoneActive, workUnitsTotal } from '../lib/history.js'
+import { buildSessionEntries } from '../lib/session-start.js'
 import { clockOfMinutes, goalsProgress } from '../lib/goals.js'
 import { EXIDX } from '../lib/exercises.js'
 import { fmtNum, fmtDate, todayISO, isoOf, weekKey, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.js'
@@ -73,6 +74,11 @@ export default function Home() {
   // today's session shown right under the week strip
   const onToday = () => { if (S.active) nav('/workout'); else if (todayRoutines.length) startFlow(todayIds); else dayOverrideSheet(todayISO()) }
 
+  // The day's exercises, listed under the week card while there is still a session to start.
+  // Sets are counted from the rows a session would open (warm-ups, both sides), as its header does.
+  const plan = !S.active && !doneToday ? todayRoutines.flatMap(r => buildSessionEntries(S, r)
+    .map(e => ({ id: e.id, n: workUnitsTotal([e]) }))) : []
+
   return <div className="narrow">
     <div className="hdr">
       <div><h1>{user ? t('Hi {0}', user.name) : 'Beast'}</h1><div className="sub">{today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>
@@ -81,9 +87,9 @@ export default function Home() {
 
     <div className="card">
       <div className="row between" style={{ marginBottom: 8 }}>
-        <button className="iconbtn" style={{ width: 30, height: 30, fontSize: 15 }} onClick={() => setWeekOffset(w => w - 1)} aria-label={t('Previous week')}><Icon name="chevronLeft" /></button>
+        <button className="iconbtn" style={{ fontSize: 15 }} onClick={() => setWeekOffset(w => w - 1)} aria-label={t('Previous week')}><Icon name="chevronLeft" /></button>
         <div className="small muted" style={{ fontWeight: 500 }}>{wkLabel}</div>
-        <button className="iconbtn" style={{ width: 30, height: 30, fontSize: 15 }} onClick={() => setWeekOffset(w => w + 1)} aria-label={t('Next week')}><Icon name="chevronRight" /></button>
+        <button className="iconbtn" style={{ fontSize: 15 }} onClick={() => setWeekOffset(w => w + 1)} aria-label={t('Next week')}><Icon name="chevronRight" /></button>
       </div>
       <div className="week">{strip}</div>
       {/* Once today's session is logged the row stops asking for it. The week strip already
@@ -122,6 +128,21 @@ export default function Home() {
         </Button>
       </div>}
     </div>
+
+    {plan.length > 0 && <div className="dayplan">
+      <div className="daystats">
+        <div><strong>{plan.length}</strong><span>{t('Exercises')}</span></div>
+        <div><strong>{plan.reduce((n, e) => n + e.n, 0)}</strong><span>{t('Sets')}</span></div>
+      </div>
+      <Button variant="primary" icon="play" onClick={onToday}>{t('Start workout')}</Button>
+      {plan.map((e, i) => <div key={i} className="card dayex">
+        <span className="dayex-n">{i + 1}</span>
+        <div className="dayex-t">
+          <div className="dayex-name">{exerciseNameFor(EXIDX[e.id] || { n: t('Unknown exercise') })}</div>
+          <div className="muted small">{t('{0} sets', e.n)}</div>
+        </div>
+      </div>)}
+    </div>}
 
     {/* Jump to the gym check-in cards (QR membership codes). Shown here as a quick tap on
         arrival at the gym; folds away per user via the "Gym check-in" switch in Settings. */}
