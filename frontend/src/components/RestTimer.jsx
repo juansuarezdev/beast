@@ -39,7 +39,7 @@ export default function RestTimer() {
   const nextName = !next ? ''
     : warm ? t('Warm-up') + ' ' + phaseNum
     : role === 'top' ? tk('phase.top', 'Top set')
-    : role === 'backoff' ? t('Back-off') + ' ' + entry.sets.slice(0, setIdx + 1).filter((x, i) => roleOf(cfg, entry.sets, i) === 'backoff').length
+    : role === 'backoff' ? t('Back-off') + ' ' + phaseNum
     : t('Set {0}', phaseNum)
   // A per-side row shows the numbers of the side still to do.
   const load = next && isSideSet(next) ? next.sides[next.sides.L.done ? 'R' : 'L'] : next

@@ -118,8 +118,8 @@ describe('RestTimer next set and Set done', () => {
     { w: 82.5, r: 6, done: true },
     { w: 72.5, r: 10, done: false },
   ]
-  const ready = () => {
-    useStore.setState({ S: { ...originalS, sound: false, unit: 'kg', active: { cur: 0, entries: [{ id: '0025', sets: rows }] } } })
+  const ready = (entry = { id: '0025', sets: rows }) => {
+    useStore.setState({ S: { ...originalS, sound: false, unit: 'kg', active: { cur: 0, entries: [entry] } } })
     act(() => useUI.getState().startRest(1, 0))
     mount()
     act(() => vi.advanceTimersByTime(1000))
@@ -129,6 +129,11 @@ describe('RestTimer next set and Set done', () => {
   it('numbers the next set like the table and keeps number and unit together', () => {
     ready()
     expect(host.querySelector('.nextset b').textContent).toBe('Set 2 · 72.5 kg × 10')
+  })
+
+  it('gives a back-off set the number its row has in the table, the top set being 1', () => {
+    ready({ id: '0025', sets: rows, target: { mode: 'reps', sets: 2, reps: 10, repsMin: 6, weight: 82.5, backoff: { pct: 85, repsMin: 10, reps: 14 } } })
+    expect(host.querySelector('.nextset b').textContent).toBe('Back-off 2 · 72.5\u00a0kg\u00a0×\u00a010')
   })
 
   it('offers no Set done while no session screen is there to tick it', () => {
