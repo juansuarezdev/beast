@@ -60,9 +60,10 @@ function installDom() {
 const chip = re => [...container.querySelectorAll('.qchip')].find(b => re.test(b.textContent || ''))
 async function click(el) {
   expect(el).toBeTruthy()
-  await act(async () => { el.dispatchEvent(new dom.Event('click', { bubbles: true })); await flush() })
+  await act(async () => { el.dispatchEvent(new dom.Event('click', { bubbles: true })); await vi.dynamicImportSettled(); await flush() })
 }
-// Microtasks only: the dynamic import of coach-demo.js and the status refresh both settle here.
+// Microtasks only, for the status refresh. The dynamic import of coach-demo.js can take longer on a
+// loaded machine, so click() waits for it by name.
 const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve() }
 const settle = async () => { await act(async () => { await flush() }) }
 const elapse = async ms => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); await flush() }) }
