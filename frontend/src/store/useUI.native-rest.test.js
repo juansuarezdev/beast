@@ -17,8 +17,10 @@ vi.mock('../lib/rest-alert.js', () => ({
 vi.mock('../lib/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn() }))
 vi.mock('../lib/api.js', () => ({ api: vi.fn(() => Promise.resolve({ ok: true })) }))
 
-import { useUI } from './useUI.js'
+// The store first: the two import each other, and the other way round the store's lock-screen
+// listener can run here before useUI exists.
 import { useStore } from './useStore.js'
+import { useUI } from './useUI.js'
 import { api } from '../lib/api.js'
 import { armRestAlert, disarmRestAlert, holdRestAlert } from '../lib/rest-alert.js'
 import { beep, chime } from '../lib/sound.js'
