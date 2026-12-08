@@ -377,10 +377,15 @@ for (const [label, stored] of [['current', () => pwHash], ['older parameters', (
     const owner = `gymsid=${mintSession('u1')}`;
     const next = 'a much better passphrase';
     const attempts = [];
-    let change;
-    for (let i = 0; i < 30; i++) {
+    let change, changed = false;
+    // Stop once the change has answered: from then on GOOD is simply a wrong password, and enough
+    // of those pause the name, which would 429 the new password at the end.
+    for (let i = 0; i < 30 && !changed; i++) {
       attempts.push(login(h, 'Ana', GOOD, `198.51.100.${10 + i}`));
-      if (i === 3) change = h.req('POST', '/api/account/password', { body: { next, current: GOOD }, cookie: owner, ip: '203.0.113.200' });
+      if (i === 3) {
+        change = h.req('POST', '/api/account/password', { body: { next, current: GOOD }, cookie: owner, ip: '203.0.113.200' });
+        change.then(() => { changed = true; });
+      }
       await new Promise(r => setTimeout(r, 20));
     }
     const done = await change;
