@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { effectiveRoutineIds, daySessions, nextSessionIds, nextTrainingDay, streakWeeks, lastBW, setsDoneActive, workUnitsTotal } from '../lib/history.js'
+import { daySessions, nextSessionIds, nextTrainingDay, streakWeeks, lastBW, setsDoneActive, workUnitsTotal } from '../lib/history.js'
 import { buildSessionEntries } from '../lib/session-start.js'
 import { clockOfMinutes, goalsProgress } from '../lib/goals.js'
 import { EXIDX } from '../lib/exercises.js'
@@ -50,17 +50,20 @@ export default function Home() {
   // On a day split into sessions (a morning routine plus the gym one) the day is done once
   // each has a workout; until then the row moves on to the session still to do.
   const sessionsToday = daySessions(S, todayISO())
-  const loggedIds = new Set(S.workouts.filter(w => w.d === todayISO()).flatMap(w => [].concat(w.routineIds || [])))
-  const sessionPending = sessionsToday.length > 1 && sessionsToday.some(g => !g.some(id => loggedIds.has(id)))
+  const shares = (g, x) => g.some(id => [].concat(x?.routineIds || [], x?.routineId || []).includes(id))
+  const loggedFor = (g, iso) => S.workouts.filter(w => w.d === iso && shares(g, w)).at(-1)
+  const sessionPending = sessionsToday.length > 1 && sessionsToday.some(g => !loggedFor(g, todayISO()))
   const doneToday = sessionPending ? null : S.workouts.filter(w => w.d === todayISO()).at(-1) || null
   const strip = []
   for (let i = 0; i < 7; i++) {
     const d = new Date(wkStart); d.setDate(wkStart.getDate() + i)
     const iso = isoOf(d)
-    const eff = effectiveRoutineIds(S, iso).length > 0, ovr = S.dayPlan[iso] !== undefined, done = doneDays.has(iso)
-    const dot = done ? ' done' : ovr && eff ? ' ovr' : eff ? ' plan' : ''
+    const sessions = daySessions(S, iso), ovr = S.dayPlan[iso] !== undefined, done = doneDays.has(iso)
+    const planned = sessions.length ? (ovr ? ' ovr' : ' plan') : ''
+    // One dot per session on a day with several, each turning green on its own.
+    const dots = sessions.length > 1 ? sessions.map(g => loggedFor(g, iso) ? ' done' : planned) : [done ? ' done' : planned]
     strip.push(<div key={i} className={'wday' + (iso === todayISO() ? ' today' : '')} {...tappable(() => dayOverrideSheet(iso))}>
-      <div className="lbl">{t(DAYS[d.getDay()])}</div><div className="num">{d.getDate()}</div><div className={'dot' + dot} /></div>)
+      <div className="lbl">{t(DAYS[d.getDay()])}</div><div className="num">{d.getDate()}</div><div className="dots">{dots.map((dot, j) => <div key={j} className={'dot' + dot} />)}</div></div>)
   }
   const wkEnd = new Date(wkStart); wkEnd.setDate(wkStart.getDate() + 6)
   const wkLabel = weekOffset === 0 ? t('This week') : `${wkStart.getDate()} ${wkStart.toLocaleDateString(dateLocale(), { month: 'short' })} – ${wkEnd.getDate()} ${wkEnd.toLocaleDateString(dateLocale(), { month: 'short' })}`
@@ -73,6 +76,36 @@ export default function Home() {
 
   // today's session shown right under the week strip
   const onToday = () => { if (S.active) nav('/workout'); else if (todayRoutines.length) startFlow(todayIds); else dayOverrideSheet(todayISO()) }
+
+  // Without `ids` this is the day's single row; with them, the row of one of its sessions.
+  const todayRow = ids => {
+    const routines = ids ? ids.map(id => S.routines.find(r => r.id === id)) : todayRoutines
+    const first = routines[0] || null
+    const name = routines.map(r => r.name).join(' + ')
+    const running = !!S.active && (!ids || shares(ids, S.active))
+    const done = running ? null : ids ? loggedFor(ids, todayISO()) : doneToday
+    const press = !ids ? onToday : () => { if (S.active) nav('/workout'); else startFlow(ids) }
+    return <div key={ids ? ids.join() : 'day'} className="today-row" {...tappable(press)}>
+      <div className="row" style={{ gap: 9, minWidth: 0 }}>
+        <span className="lrow-i" style={{ background: running ? 'var(--orange)' : done ? 'var(--surface-3)' : first ? 'var(--acc)' : 'var(--surface-3)' }}>
+          <Icon name={running ? (editingSaved ? 'pencil' : 'timer') : done ? 'checkCircle' : first ? glyphOf(first.emoji) : 'moon'}
+            style={done ? { color: 'var(--green)' } : undefined} />
+        </span>
+        <div style={{ minWidth: 0 }}>
+          <div className="lbl2">{t('Today')}</div>
+          <div className="ttl">{running ? (editingSaved ? S.active.name : t('{0} — in progress', S.active.name))
+            : done ? (done.name ? t('{0} — done', done.name) : t('Workout done'))
+            : first ? name : t('Rest day')}{todayOvr && first && !done ? ' · ' + t('rescheduled') : ''}</div>
+          {next && !done && <div className="ss">{t('Next session: {0}, {1}', t(DAYN[next.weekday]), next.routine.name)}</div>}
+        </div>
+      </div>
+      {running ? <span className="tag" style={{ color: 'var(--orange)', background: 'color-mix(in srgb,var(--orange) 16%,transparent)' }}>{editingSaved ? t('Edit') : t('Resume')}</span>
+        : done ? <span className="tag" style={{ color: 'var(--green)', background: 'color-mix(in srgb,var(--green) 16%,transparent)' }}>{t('Done')}</span>
+        : !first ? <Icon name="plus" className="chev" />
+        : S.active && ids ? null
+        : <span className="tag acc">{t('Start')}</span>}
+    </div>
+  }
 
   // The day's exercises, listed under the week card while there is still a session to start.
   // Sets are counted from the rows a session would open (warm-ups, both sides), as its header does.
@@ -97,25 +130,12 @@ export default function Home() {
           routine name behind a green Start tag and read as still outstanding (issue #4).
           An in-progress session still wins — that one is happening right now. Tapping the
           row keeps working, so a second session in one day is a tap away, just not urged. */}
-      <div className="today-row" {...tappable(onToday)}>
-        <div className="row" style={{ gap: 9, minWidth: 0 }}>
-          <span className="lrow-i" style={{ background: S.active ? 'var(--orange)' : doneToday ? 'var(--surface-3)' : routine ? 'var(--acc)' : 'var(--surface-3)' }}>
-            <Icon name={S.active ? (editingSaved ? 'pencil' : 'timer') : doneToday ? 'checkCircle' : routine ? glyphOf(routine.emoji) : 'moon'}
-              style={doneToday && !S.active ? { color: 'var(--green)' } : undefined} />
-          </span>
-          <div style={{ minWidth: 0 }}>
-            <div className="lbl2">{t('Today')}</div>
-            <div className="ttl">{S.active ? (editingSaved ? S.active.name : t('{0} — in progress', S.active.name))
-              : doneToday ? (doneToday.name ? t('{0} — done', doneToday.name) : t('Workout done'))
-              : routine ? todayName : t('Rest day')}{todayOvr && routine && !doneToday ? ' · ' + t('rescheduled') : ''}</div>
-            {next && !doneToday && <div className="ss">{t('Next session: {0}, {1}', t(DAYN[next.weekday]), next.routine.name)}</div>}
-          </div>
-        </div>
-        {S.active ? <span className="tag" style={{ color: 'var(--orange)', background: 'color-mix(in srgb,var(--orange) 16%,transparent)' }}>{editingSaved ? t('Edit') : t('Resume')}</span>
-          : doneToday ? <span className="tag" style={{ color: 'var(--green)', background: 'color-mix(in srgb,var(--green) 16%,transparent)' }}>{t('Done')}</span>
-          : routine ? <span className="tag acc">{t('Start')}</span>
-          : <Icon name="plus" className="chev" />}
-      </div>
+      {/* A day with several sessions gets a row for each; a running session that is none of
+          them keeps a row of its own above. */}
+      {sessionsToday.length > 1 ? <>
+        {S.active && !sessionsToday.some(g => shares(g, S.active)) && todayRow()}
+        {sessionsToday.map(g => todayRow(g))}
+      </> : todayRow()}
       {/* The row above starts today's plan in one tap, and so does the Start button in the tab
           bar — which is the whole problem when you want something else. Both jump straight into
           the planned session whenever there is one, so the Start screen (a freestyle session,

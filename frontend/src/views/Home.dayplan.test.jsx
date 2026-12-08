@@ -64,6 +64,37 @@ describe("Home — the day's plan", () => {
     expect(plan()).toBeNull()
   })
 
+  const two = [{ id: 'm', name: 'Mobility', morning: true, ex: [{ id: '0025', sets: 1 }] }, ...routines]
+  const bothDays = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [d, ['r1', 'm']]))
+  const rows = () => [...host.querySelectorAll('.today-row')]
+  const read = () => rows().map(r => [r.querySelector('.ttl').textContent, r.querySelector('.tag')?.textContent])
+
+  it('lists every session of the day, each with its own Start', () => {
+    mount({ routines: two, week: bothDays })
+    expect(read()).toEqual([['Mobility', 'Start'], ['Push', 'Start']])
+    press(rows()[1])
+    expect(startFlow).toHaveBeenCalledWith(['r1'])
+    expect(host.querySelectorAll('.wday.today .dot')).toHaveLength(2)
+  })
+
+  it('shows the state of each session', () => {
+    mount({ routines: two, week: bothDays, workouts: [{ id: 'w', d: todayISO(), name: 'Mobility', routineIds: ['m'], entries: [] }] })
+    expect(read()).toEqual([['Mobility — done', 'Done'], ['Push', 'Start']])
+    expect([...host.querySelectorAll('.wday.today .dot')].map(d => d.className)).toEqual(['dot done', 'dot plan'])
+  })
+
+  it('offers Resume on the running session and no Start on the others', () => {
+    mount({ routines: two, week: bothDays, active: { id: 'a', name: 'Push', routineIds: ['r1'], start: Date.now(), cur: 0, entries: [] } })
+    expect(read()).toEqual([['Mobility', undefined], ['Push — in progress', 'Resume']])
+    press(rows()[0])
+    expect(startFlow).not.toHaveBeenCalled()
+  })
+
+  it('keeps a running freestyle session on its own row', () => {
+    mount({ routines: two, week: bothDays, active: { id: 'a', name: 'Freestyle', routineIds: [], start: Date.now(), cur: 0, entries: [] } })
+    expect(read()).toEqual([['Freestyle — in progress', 'Resume'], ['Mobility', undefined], ['Push', undefined]])
+  })
+
   it('is hidden once today is done', () => {
     mount({ workouts: [{ id: 'w', d: todayISO(), start: Date.now(), end: Date.now(), name: 'Push', rid: 'r1', rids: ['r1'], entries: [] }] })
     expect(plan()).toBeNull()
